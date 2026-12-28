@@ -82,8 +82,8 @@ persistence definitions and are not cross-module business access mechanisms.
   buckets. Storage is optional for current health routes. The integration test
   verifies S3 access. AWS/R2 can change endpoint, region, credentials and path style
   without application rules depending on MinIO. Media implements direct uploads and processed delivery.
-  Community MinIO is archived and no longer maintained; the pinned legacy Quay
-  image is local-only ([upstream](https://github.com/minio/minio)). Production must
+  Community MinIO is archived and no longer maintained. The [local build](../infra/minio/Dockerfile)
+  uses pinned [upstream](https://github.com/minio/minio) binaries. Production must
   select a supported S3 provider separately.
 
 Docker Compose runs supporting services with loopback ports, healthchecks and

@@ -43,7 +43,9 @@ services:
       retries: 20
     restart: unless-stopped
   minio:
-    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    build:
+      context: ./infra/minio
+      target: server
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY:?Run npm run env:init}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?Run npm run env:init}
@@ -61,7 +63,9 @@ services:
       retries: 20
     restart: unless-stopped
   minio-init:
-    image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z
+    build:
+      context: ./infra/minio
+      target: client
     depends_on:
       minio:
         condition: service_healthy

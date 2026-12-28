@@ -11,5 +11,9 @@ and MinIO root credentials are for local development only; production requires
 managed credentials, least-privilege bucket access and a deployment plan.
 
 MinIO Community is no longer maintained ([upstream status](https://github.com/minio/minio)).
-The legacy image is pinned from Quay because Docker Hub no longer serves it.
+Compose builds the [server and client](minio/Dockerfile) for Linux amd64 or arm64.
+The first build needs access to Alpine and the upstream GitHub releases for
+[MinIO](https://github.com/minio/minio/releases/tag/RELEASE.2025-09-07T16-13-09Z)
+and [mc](https://github.com/minio/mc/releases/tag/RELEASE.2025-08-13T08-35-41Z).
+Each download must match the pinned SHA-256 for its architecture.
 Use it only for isolated local tests; select a supported S3 provider for production.
