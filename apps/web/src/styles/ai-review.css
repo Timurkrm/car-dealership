@@ -1,0 +1,34 @@
+.workspace-page .ai-review {
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-block: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.ai-review .ai-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.ai-review .ai-bar h2,
+.ai-review h3 {
+  margin: 0;
+}
+.ai-review .ai-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-5);
+  margin-block: var(--space-5);
+}
+.ai-review .ai-note {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+.ai-review a {
+  text-decoration: underline;
+}
+.media-gallery li[id] {
+  scroll-margin-top: 6rem;
+}

@@ -12,7 +12,7 @@ import type { AppConfig } from '../../../config/config';
 import { ApiException } from '../../../platform/http/api-error';
 import type { UserRoleName } from '../../users';
 import { SessionService } from '../application/session.service';
-import { hasRequiredRole } from '../domain/auth.types';
+import { canSell, hasRequiredRole } from '../domain/auth.types';
 import type { AuthenticatedPrincipal } from '../domain/auth.types';
 
 export type AuthenticatedRequest = Request & {
@@ -50,6 +50,28 @@ export class AuthenticationGuard implements CanActivate {
         'Authentication required',
       );
     req.principal = await this.sessions.authenticate(header.slice(7));
+    return true;
+  }
+}
+/** Must follow AuthenticationGuard, which reloads persisted roles. */
+@Injectable()
+export class SellerGuard implements CanActivate {
+  canActivate(context: ExecutionContext): boolean {
+    const { principal } = context
+      .switchToHttp()
+      .getRequest<AuthenticatedRequest>();
+    if (!principal)
+      throw new ApiException(
+        401,
+        'AUTHENTICATION_REQUIRED',
+        'Authentication required',
+      );
+    if (!canSell(principal.roles))
+      throw new ApiException(
+        403,
+        'SELLER_ACCESS_FORBIDDEN',
+        'Seller access is unavailable for this account',
+      );
     return true;
   }
 }

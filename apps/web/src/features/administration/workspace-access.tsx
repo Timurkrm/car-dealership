@@ -1,5 +1,8 @@
 'use client';
 
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { loginHref } from '../auth/auth-return';
 import type { ReactNode } from 'react';
 import { useAuth } from '../auth/auth-provider';
 import { canAdminister, canModerate } from './workspace-types';
@@ -12,10 +15,14 @@ export function WorkspaceAccess({
   children: ReactNode;
 }) {
   const auth = useAuth();
+  const path = usePathname();
   if (auth.status === 'loading') return <p role="status">Проверяем доступ…</p>;
   if (auth.status !== 'authenticated' || !auth.user)
     return (
-      <p role="alert">Войдите в аккаунт, чтобы открыть рабочую область.</p>
+      <main id="main">
+        <p role="alert">Войдите в аккаунт, чтобы открыть рабочую область.</p>
+        <Link href={loginHref(path)}>Войти</Link>
+      </main>
     );
   const allowed =
     scope === 'admin'

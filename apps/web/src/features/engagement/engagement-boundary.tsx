@@ -1,12 +1,13 @@
 'use client';
 import Link from 'next/link';
+import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 import { useAuth } from '../auth/auth-provider';
 import { EmptyState, ErrorState } from '../../components/ui/feedback';
 import { LoadingState } from '../../components/ui/loading';
 
 export function EngagementBoundary({ children }: { children: ReactNode }) {
-  const { client, status } = useAuth();
+  const { client, status, user } = useAuth();
   if (status === 'loading') return <LoadingState label="Проверяем вход…" />;
   if (status === 'unavailable')
     return (
@@ -26,5 +27,5 @@ export function EngagementBoundary({ children }: { children: ReactNode }) {
         }
       />
     );
-  return children;
+  return <Fragment key={user?.id}>{children}</Fragment>;
 }

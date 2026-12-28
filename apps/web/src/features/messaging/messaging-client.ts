@@ -11,9 +11,14 @@ export interface MessageItem {
   editedAt: string | null;
   deletedAt: string | null;
 }
+export interface ConversationListing {
+  kind: 'VEHICLE' | 'PART' | 'UNAVAILABLE';
+  listingId: string;
+  title: string;
+}
 export interface ConversationItem {
   id: string;
-  listing: Record<string, unknown> & { listingId: string };
+  listing: ConversationListing;
   otherParticipant: { id: string; displayName: string };
   lastMessage: {
     id: string;
@@ -27,7 +32,8 @@ export interface ConversationItem {
 }
 export interface ConversationDetail {
   id: string;
-  listing: Record<string, unknown> & { listingId: string };
+  listing: ConversationListing;
+  participants: { id: string; displayName: string }[];
   canSend: boolean;
 }
 export interface CursorPage<T> {
@@ -151,12 +157,11 @@ function parseConversationPage(value: unknown): CursorPage<ConversationItem> {
 }
 function parseConversation(value: unknown): ConversationItem {
   const row = object(value),
-    other = object(row.otherParticipant),
-    listing = object(row.listing);
+    other = object(row.otherParticipant);
   const last = row.lastMessage === null ? null : object(row.lastMessage);
   return {
     id: uuid(row.id),
-    listing: { ...listing, listingId: uuid(listing.listingId) },
+    listing: parseListing(row.listing),
     otherParticipant: {
       id: uuid(other.id),
       displayName: text(other.displayName),
@@ -176,11 +181,29 @@ function parseConversation(value: unknown): ConversationItem {
 }
 function parseConversationDetail(value: unknown): ConversationDetail {
   const row = object(value);
-  const listing = object(row.listing);
+  if (!Array.isArray(row.participants) || row.participants.length > 2)
+    invalid();
   return {
     id: uuid(row.id),
-    listing: { ...listing, listingId: uuid(listing.listingId) },
+    listing: parseListing(row.listing),
+    participants: row.participants.map((value: unknown) => {
+      const person = object(value);
+      return { id: uuid(person.id), displayName: text(person.displayName) };
+    }),
     canSend: bool(row.canSend),
+  };
+}
+function parseListing(value: unknown): ConversationListing {
+  const row = object(value);
+  // The backend returns a public card with `type` for visible listings and
+  // a compact `kind` tombstone when the listing is no longer public.
+  const kind = row.kind === 'UNAVAILABLE' ? row.kind : row.type;
+  if (kind !== 'VEHICLE' && kind !== 'PART' && kind !== 'UNAVAILABLE')
+    invalid();
+  return {
+    kind,
+    listingId: uuid(row.listingId),
+    title: text(row.title),
   };
 }
 function parseMessagePage(value: unknown): CursorPage<MessageItem> {

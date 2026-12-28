@@ -123,11 +123,8 @@ function ListingList({ owner }: { owner: boolean }) {
 }
 export function SellerListScreen() {
   return (
-    <main id="main">
-      <h1>Мои объявления</h1>
-      <SellerBoundary>
-        <ListingList owner />
-      </SellerBoundary>
-    </main>
+    <SellerBoundary>
+      <ListingList owner />
+    </SellerBoundary>
   );
 }

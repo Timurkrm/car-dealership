@@ -27,7 +27,8 @@ test(
             row.name !== 'EngagementOutbox1790200000000' &&
             row.name !== 'MessagingRealtime1790300000000' &&
             row.name !== 'AccountEmailDelivery1790400000000' &&
-            row.name !== 'MessagingModerationReadOnly1790500000000',
+            row.name !== 'MessagingModerationReadOnly1790500000000' &&
+            row.name !== 'LocalModerationReview1790600000000',
         ),
       );
       await source.runMigrations();
@@ -118,7 +119,8 @@ test(
             row.name !== 'EngagementOutbox1790200000000' &&
             row.name !== 'MessagingRealtime1790300000000' &&
             row.name !== 'AccountEmailDelivery1790400000000' &&
-            row.name !== 'MessagingModerationReadOnly1790500000000',
+            row.name !== 'MessagingModerationReadOnly1790500000000' &&
+            row.name !== 'LocalModerationReview1790600000000',
         ),
       );
       assert.equal((await source.runMigrations()).length, 1);

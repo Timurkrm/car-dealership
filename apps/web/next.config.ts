@@ -13,7 +13,6 @@ const config: NextConfig = {
   outputFileTracingRoot: resolve(process.cwd(), '../..'),
   poweredByHeader: false,
   reactStrictMode: true,
-  // Root AGENTS.md owns repository rules; do not generate competing local files.
   agentRules: false,
   rewrites: async () => [
     {

@@ -1,10 +1,12 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
+import { loginDestination } from '../src/features/auth/auth-return';
 import { AuthClient } from '../src/features/auth/auth-client';
 import { WorkspaceApi } from '../src/features/administration/workspace-api';
 import {
   canAdminister,
   canModerate,
+  isModerator,
   formatAge,
   safeAuditMetadata,
 } from '../src/features/administration/workspace-types';
@@ -14,6 +16,28 @@ const json = (value: unknown, headers: HeadersInit = {}) =>
     status: 200,
     headers: { 'content-type': 'application/json', ...headers },
   });
+
+test('moderator login leads to the review desk and never resumes selling', () => {
+  const moderator = ['USER', 'MODERATOR'] as const;
+  assert.equal(isModerator(moderator), true);
+  assert.equal(isModerator(['USER', 'ADMIN']), false);
+  for (const path of [
+    '/account',
+    '/sell',
+    '/sell/car',
+    '/sell/part',
+    '/account/listings?type=PART',
+    '/account/listings/a/edit',
+  ]) {
+    assert.equal(loginDestination(path, moderator), '/moderation');
+    assert.equal(loginDestination(path, ['USER']), path);
+  }
+  assert.equal(
+    loginDestination('/moderation/reports', moderator),
+    '/moderation/reports',
+  );
+  assert.equal(loginDestination('/cars', moderator), '/cars');
+});
 
 test('workspace visibility keeps moderator and administrator capabilities distinct', () => {
   assert.equal(canModerate(['USER']), false);

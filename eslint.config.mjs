@@ -32,7 +32,12 @@ export default [
     settings: { next: { rootDir: 'apps/web/' } },
   },
   {
-    files: ['scripts/*.mjs', 'load/*.mjs'],
+    files: [
+      'scripts/*.mjs',
+      'load/*.mjs',
+      'coursework/demo/*.mjs',
+      'coursework/research/*.mjs',
+    ],
     languageOptions: {
       globals: {
         process: 'readonly',

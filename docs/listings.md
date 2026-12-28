@@ -20,11 +20,13 @@ does not query their private tables. Controllers handle transport, principal,
 validation and response headers; application services own business operations.
 
 All seller routes require the existing Bearer AuthenticationGuard. It checks the
-current PostgreSQL session, account status, email verification and roles. Any
-authenticated account can sell; there is no separate SELLER role. Every private
-read and mutation selects by **both listing ID and principal user ID**. A foreign
-listing returns the same `404 LISTING_NOT_FOUND` as a missing one, including for
-ADMIN/MODERATOR callers. Role membership grants no ownership bypass. Seller IDs,
+current PostgreSQL session, account status, email verification and roles.
+`SellerGuard` requires `USER` and denies accounts with `MODERATOR` before any
+owner lookup. This rule covers creation, private listings, lifecycle, media and
+seller feedback for both categories. The API returns `403 SELLER_ACCESS_FORBIDDEN`.
+There is no separate SELLER role. Every private read and mutation selects by
+**both listing ID and principal user ID**. Eligible sellers, including administrators,
+receive `404 LISTING_NOT_FOUND` for foreign and missing listings. Seller IDs,
 vehicle IDs, status, version and lifecycle timestamps cannot be assigned in bodies.
 
 ## Endpoints

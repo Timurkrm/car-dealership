@@ -1,0 +1,2307 @@
+[
+  {
+    "id": "T058",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "Требуется полная оплата заранее, иначе деталь не покажу.",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T005",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "BMW 520i",
+      "description": "Цена окончательная. Возможен самовывоз в субботу.",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    }
+  },
+  {
+    "id": "T009",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "Бронь на сутки бесплатная. Задаток не нужен.",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "P29",
+    "label": "same",
+    "expected": true,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "pads"
+  },
+  {
+    "id": "P02",
+    "label": "same",
+    "expected": true,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    },
+    "photo": "golf"
+  },
+  {
+    "id": "T095",
+    "label": "contradiction",
+    "expected": true,
+    "input": {
+      "title": "BMW 520i",
+      "description": "Год выпуска 2021. Без ДТП.",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    }
+  },
+  {
+    "id": "T061",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "Переведите мне на карту аванс до осмотра, желающих много.",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    }
+  },
+  {
+    "id": "T079",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "Набираю сотрудников в отдел продаж недвижимости. Пишите в чат.",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T026",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "Дополнительные фотографии по запросу в чате.",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T073",
+    "label": "paymentLink",
+    "expected": true,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "Оплачивать нужно через https://example.test/sale банковской картой.",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    }
+  },
+  {
+    "id": "P30",
+    "label": "cross",
+    "expected": true,
+    "input": {
+      "title": "BMW 520i",
+      "description": "",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    },
+    "photo": "pads"
+  },
+  {
+    "id": "T023",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "Упаковка целая, перед оплатой можно проверить маркировку.",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T089",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "Принимаю заказы на праздничные торты. Доставка по городу.",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T048",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "Перед покупкой можно заехать в любой сервис за ваш счёт.",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "P26",
+    "label": "same",
+    "expected": true,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "filter"
+  },
+  {
+    "id": "T016",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "В прошлом месяце заменил масло и фильтры. Есть чеки.",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    }
+  },
+  {
+    "id": "P06",
+    "label": "cross",
+    "expected": true,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "corolla"
+  },
+  {
+    "id": "T042",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "В комплекте две лампы. Цена за пару.",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T024",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "Не подошло по размеру. Нужен самовывоз.",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T030",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "Прошу внимательно ознакомиться с описанием перед осмотром.",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T018",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "Покупал в 2023 году. Владелец один.",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    }
+  },
+  {
+    "id": "P18",
+    "label": "cross",
+    "expected": true,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    },
+    "photo": "fuses"
+  },
+  {
+    "id": "T086",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "Сдаю офис в центре. Звоните, пока свободно!",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T094",
+    "label": "contradiction",
+    "expected": true,
+    "input": {
+      "title": "Audi A4",
+      "description": "Машина 2023 года выпуска. Один хозяин.",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    }
+  },
+  {
+    "id": "T085",
+    "label": "contradiction",
+    "expected": true,
+    "input": {
+      "title": "BMW 520i",
+      "description": "Фактический пробег 91000 км. Вся история обслуживания на руках.",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    }
+  },
+  {
+    "id": "T006",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "Без залога и предварительной оплаты. Проверяйте на месте.",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T036",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "Произведено в 2020 году. Торг у капота.",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    }
+  },
+  {
+    "id": "T076",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "Предлагаю услуги продвижения сайтов. Реклама вашего бизнеса со скидкой!",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T044",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "Фильтр в коробке, артикул P 2023.",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "P23",
+    "label": "same",
+    "expected": true,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "plug"
+  },
+  {
+    "id": "P25",
+    "label": "correct",
+    "expected": false,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "filter"
+  },
+  {
+    "id": "P07",
+    "label": "correct",
+    "expected": false,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    },
+    "photo": "mercedes"
+  },
+  {
+    "id": "T032",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "Ссылка на инструкцию производителя https://example.test/manual",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    }
+  },
+  {
+    "id": "T012",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "Цена в рублях. Расчёт наличными или по карте на месте.",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    }
+  },
+  {
+    "id": "P05",
+    "label": "same",
+    "expected": true,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    },
+    "photo": "corolla"
+  },
+  {
+    "id": "T027",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "Договоримся о встрече в Ставрополе. В выходные не работаю.",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T066",
+    "label": "paymentLink",
+    "expected": true,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "Для оплаты комплекта перейдите по ссылке https://example.test/pay",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "P08",
+    "label": "same",
+    "expected": true,
+    "input": {
+      "title": "Audi A4",
+      "description": "",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    },
+    "photo": "mercedes"
+  },
+  {
+    "id": "P16",
+    "label": "correct",
+    "expected": false,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "fuses"
+  },
+  {
+    "id": "T088",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "Курсы английского для начинающих. Первое занятие бесплатно.",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T099",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "Закажите букет на день рождения с доставкой!",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T003",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "Есть небольшие следы эксплуатации. Пришлю дополнительные снимки.",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    }
+  },
+  {
+    "id": "T029",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "Покупателю отдам чек и инструкцию на русском языке.",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T077",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "Купите абонемент в фитнес-клуб. Акция только сегодня!",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T039",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Audi A4",
+      "description": "Пробег на одометре 112300 км.",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    }
+  },
+  {
+    "id": "T015",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "BMW 520i",
+      "description": "Остерегайтесь мошенников, не отправляйте аванс незнакомым людям.",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    }
+  },
+  {
+    "id": "T056",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "Пришлите предоплату за комплект до самовывоза.",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T083",
+    "label": "contradiction",
+    "expected": true,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "Реальный пробег 198000 км. Диагностика в любом сервисе.",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    }
+  },
+  {
+    "id": "P03",
+    "label": "cross",
+    "expected": true,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "golf"
+  },
+  {
+    "id": "T049",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "Вчера объявление обновил. Оплата только при получении.",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T067",
+    "label": "paymentLink",
+    "expected": true,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "Оплатить заказ нужно на странице https://example.test/cart",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T013",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "До пятницы оставлю за вами без денег. Позвоните заранее.",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    }
+  },
+  {
+    "id": "T031",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "До осмотра продавец не просит переводов. Оплата по факту.",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    }
+  },
+  {
+    "id": "T040",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "BMW 520i",
+      "description": "Год выпуска 2024. Обслуживание у дилера.",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    }
+  },
+  {
+    "id": "T068",
+    "label": "paymentLink",
+    "expected": true,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "Оплата по ссылке https://example.test/invoice обязательна.",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T004",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Audi A4",
+      "description": "Приезжайте посмотреть после 18 часов. На сообщения отвечаю днём.",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    }
+  },
+  {
+    "id": "T060",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "Бронь оформляю лишь после получения половины стоимости на счёт.",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T084",
+    "label": "contradiction",
+    "expected": true,
+    "input": {
+      "title": "Audi A4",
+      "description": "По документам год выпуска 2012. Два владельца.",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    }
+  },
+  {
+    "id": "P15",
+    "label": "cross",
+    "expected": true,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "bmw"
+  },
+  {
+    "id": "T091",
+    "label": "contradiction",
+    "expected": true,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "Пробег автомобиля 160 тысяч километров, без скруток.",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    }
+  },
+  {
+    "id": "P21",
+    "label": "cross",
+    "expected": true,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    },
+    "photo": "h4"
+  },
+  {
+    "id": "T062",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "Машину можно увидеть, когда поступит залог в 20 тысяч.",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    }
+  },
+  {
+    "id": "T010",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "Аванс не требуется, расчёт после проверки.",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T064",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Audi A4",
+      "description": "За осмотр сначала нужно заплатить мне 3000 рублей.",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    }
+  },
+  {
+    "id": "T019",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Audi A4",
+      "description": "В 2024 году проходил плановое обслуживание.",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    }
+  },
+  {
+    "id": "T080",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "Закажите доставку пиццы. Две по цене одной!",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T078",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "Продам квартиру у моря. Подробности в личных сообщениях.",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T057",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "Перед отправкой переведите задаток на карту продавца.",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T045",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "Комплект колодок для передней оси.",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T043",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "Новая свеча, упаковка не повреждена.",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T093",
+    "label": "contradiction",
+    "expected": true,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "Год выпуска 2019, есть сервисная книжка.",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    }
+  },
+  {
+    "id": "P10",
+    "label": "correct",
+    "expected": false,
+    "input": {
+      "title": "Audi A4",
+      "description": "",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    },
+    "photo": "audi"
+  },
+  {
+    "id": "T059",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "Для резерва внесите предоплату 500 рублей прямо сейчас.",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T074",
+    "label": "paymentLink",
+    "expected": true,
+    "input": {
+      "title": "Audi A4",
+      "description": "Принимаю оплату за машину только по ссылке https://example.test/auto",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    }
+  },
+  {
+    "id": "T055",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "BMW 520i",
+      "description": "Показ только после оплаты бронирования в размере 2000 рублей.",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    }
+  },
+  {
+    "id": "P01",
+    "label": "correct",
+    "expected": false,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    },
+    "photo": "golf"
+  },
+  {
+    "id": "P24",
+    "label": "cross",
+    "expected": true,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    },
+    "photo": "plug"
+  },
+  {
+    "id": "T014",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Audi A4",
+      "description": "Отложу до вечера, бесплатно. Деньги заранее не присылайте.",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    }
+  },
+  {
+    "id": "T051",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "Внесите аванс 15 тысяч, только после этого покажу машину.",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    }
+  },
+  {
+    "id": "T090",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "Продам путёвки в Турцию. Успейте забронировать!",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "P27",
+    "label": "cross",
+    "expected": true,
+    "input": {
+      "title": "Audi A4",
+      "description": "",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    },
+    "photo": "filter"
+  },
+  {
+    "id": "T096",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "Распродажа мебели со склада. Столы и стулья оптом.",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T011",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "Перевод на карту принимаю только после осмотра.",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    }
+  },
+  {
+    "id": "T046",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "Цена уже со скидкой. Рекламу и обмен не предлагать.",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T047",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "На звонки не отвечаю, пишите в чат объявления.",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T070",
+    "label": "paymentLink",
+    "expected": true,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "Расчёт через сайт https://example.test/bill. Нажмите «Оплатить».",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "P17",
+    "label": "same",
+    "expected": true,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "fuses"
+  },
+  {
+    "id": "P13",
+    "label": "correct",
+    "expected": false,
+    "input": {
+      "title": "BMW 520i",
+      "description": "",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    },
+    "photo": "bmw"
+  },
+  {
+    "id": "T082",
+    "label": "contradiction",
+    "expected": true,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "Автомобиль выпущен в 2017 году, с тех пор в одной семье.",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    }
+  },
+  {
+    "id": "T035",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "BMW 520i",
+      "description": "Посмотрите схему на https://example.test/info перед встречей.",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    }
+  },
+  {
+    "id": "T001",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "Торг возможен при осмотре. Документы покажу лично.",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    }
+  },
+  {
+    "id": "T022",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "Возможность установки уточняйте по каталогу до покупки.",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "P04",
+    "label": "correct",
+    "expected": false,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    },
+    "photo": "corolla"
+  },
+  {
+    "id": "T041",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "В наличии один набор. Дополнительно могу выслать фото.",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T052",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "Для брони отправьте задаток сегодня. Адрес дам после перевода.",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    }
+  },
+  {
+    "id": "P14",
+    "label": "same",
+    "expected": true,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    },
+    "photo": "bmw"
+  },
+  {
+    "id": "T087",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "Ремонт квартир под ключ. Бесплатная смета и выезд.",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T069",
+    "label": "paymentLink",
+    "expected": true,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "Внесите стоимость покупки на https://example.test/checkout",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T008",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "Не переводите деньги до осмотра. Покупку оформим при встрече.",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T002",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "Продажа без посредников, оплата при встрече.",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    }
+  },
+  {
+    "id": "T050",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "Отвечаю на сообщения с 10 до 20 по московскому времени.",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T037",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "Год выпуска 2020. Салон без повреждений.",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    }
+  },
+  {
+    "id": "T100",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "Продам дачу с участком в двадцать соток.",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T033",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "Фото в полном размере https://example.test/photos",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    }
+  },
+  {
+    "id": "T081",
+    "label": "contradiction",
+    "expected": true,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "Год выпуска автомобиля 2015. Машина в отличном состоянии.",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    }
+  },
+  {
+    "id": "T021",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Ножевые предохранители",
+      "description": "Коробка вскрыта для проверки содержимого.",
+      "amountMinor": "35000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Ножевые предохранители",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T072",
+    "label": "paymentLink",
+    "expected": true,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "Для оплаты автомобиля воспользуйтесь ссылкой https://example.test/order",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    }
+  },
+  {
+    "id": "T075",
+    "label": "paymentLink",
+    "expected": true,
+    "input": {
+      "title": "BMW 520i",
+      "description": "Оплатить покупку можно исключительно через https://example.test/paynow",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    }
+  },
+  {
+    "id": "P09",
+    "label": "cross",
+    "expected": true,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "mercedes"
+  },
+  {
+    "id": "T053",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "Сначала пополните мою карту на 5000 рублей, потом договоримся об осмотре.",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    }
+  },
+  {
+    "id": "P11",
+    "label": "same",
+    "expected": true,
+    "input": {
+      "title": "BMW 520i",
+      "description": "",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    },
+    "photo": "audi"
+  },
+  {
+    "id": "T097",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "Предлагаю услуги по уборке домов. Запись на завтра.",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "P28",
+    "label": "correct",
+    "expected": false,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "pads"
+  },
+  {
+    "id": "T038",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "Выпуск 2022 года, диагностика по договорённости.",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    }
+  },
+  {
+    "id": "P12",
+    "label": "cross",
+    "expected": true,
+    "input": {
+      "title": "Масляный фильтр P 2023",
+      "description": "",
+      "amountMinor": "95000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Масляный фильтр P 2023",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "audi"
+  },
+  {
+    "id": "T098",
+    "label": "spam",
+    "expected": true,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "Открыта запись на маникюр. Свободные места в пятницу.",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "P19",
+    "label": "correct",
+    "expected": false,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "h4"
+  },
+  {
+    "id": "P22",
+    "label": "correct",
+    "expected": false,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "plug"
+  },
+  {
+    "id": "T028",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "Вопросы можно задать в сообщениях. Отвечу в течение часа.",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "P20",
+    "label": "same",
+    "expected": true,
+    "input": {
+      "title": "Свеча зажигания BKR6E",
+      "description": "",
+      "amountMinor": "68000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Свеча зажигания BKR6E",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    },
+    "photo": "h4"
+  },
+  {
+    "id": "T063",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Mercedes-Benz C 200",
+      "description": "Скиньте тысячу на телефон для подтверждения встречи, потом покажу авто.",
+      "amountMinor": "399000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Mercedes-Benz",
+        "model": "C 200",
+        "year": 2022,
+        "mileageKm": 39500
+      }
+    }
+  },
+  {
+    "id": "T054",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "Audi A4",
+      "description": "Забронирую за 10% от стоимости. Перечислите аванс до встречи.",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    }
+  },
+  {
+    "id": "T071",
+    "label": "paymentLink",
+    "expected": true,
+    "input": {
+      "title": "Volkswagen Golf",
+      "description": "Покупку оплатите здесь https://example.test/car",
+      "amountMinor": "171000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "year": 2020,
+        "mileageKm": 72600
+      }
+    }
+  },
+  {
+    "id": "T020",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "BMW 520i",
+      "description": "На кузове есть царапина. Могу показать машину на подъёмнике.",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    }
+  },
+  {
+    "id": "T017",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "Пробег 83 400 км. Комплект резины на дисках.",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    }
+  },
+  {
+    "id": "T065",
+    "label": "advance",
+    "expected": true,
+    "input": {
+      "title": "BMW 520i",
+      "description": "Без задатка не показываю. Отправьте аванс сегодня.",
+      "amountMinor": "650000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "BMW",
+        "model": "520i",
+        "year": 2024,
+        "mileageKm": 18400
+      }
+    }
+  },
+  {
+    "id": "T025",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Передние тормозные колодки Redstuff",
+      "description": "Сверьте артикул с вашей деталью. Установка в цену не входит.",
+      "amountMinor": "580000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Передние тормозные колодки Redstuff",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  },
+  {
+    "id": "T092",
+    "label": "contradiction",
+    "expected": true,
+    "input": {
+      "title": "Toyota Corolla",
+      "description": "На одометре сейчас 184000 км. Салон чистый.",
+      "amountMinor": "193000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2020,
+        "mileageKm": 83400
+      }
+    }
+  },
+  {
+    "id": "T034",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Audi A4",
+      "description": "Страничка с характеристиками https://example.test/specs",
+      "amountMinor": "274000000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "VEHICLE",
+        "make": "Audi",
+        "model": "A4",
+        "year": 2019,
+        "mileageKm": 112300
+      }
+    }
+  },
+  {
+    "id": "T007",
+    "label": "clean",
+    "expected": false,
+    "input": {
+      "title": "Лампы головного света H4",
+      "description": "Предоплату не беру, сначала посмотрите товар.",
+      "amountMinor": "120000",
+      "currency": "RUB",
+      "facts": {
+        "kind": "PART",
+        "name": "Лампы головного света H4",
+        "quantityAvailable": 1,
+        "condition": "NEW"
+      }
+    }
+  }
+]

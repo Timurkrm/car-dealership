@@ -487,6 +487,8 @@ The original schema migration's down drops child tables before parents, without 
 and retains PostGIS and the migration journal. **Rollback destroys marketplace
 table data** and is for controlled migration recovery/empty test databases;
 production recovery requires an explicit backup/forward-repair plan.
+Migration `1790600000000-LocalModerationReview.ts` adds `moderation_ai_reviews` for the latest advisory result per listing, with a submission version, lease and timestamp. Only the moderation workspace reads it. It stores no model input or image bytes. Rollback discards advisory results.
+
 Future schema changes must be separate migrations, not edits to an applied file.
 
 ```sh

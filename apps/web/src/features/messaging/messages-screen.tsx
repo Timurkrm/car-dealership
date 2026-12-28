@@ -1,10 +1,55 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '../../components/ui/button';
+import { EmptyState, ErrorState } from '../../components/ui/feedback';
+import { LoadingState } from '../../components/ui/loading';
 import { useAuth } from '../auth/auth-provider';
 import { useRealtime } from '../realtime/realtime-provider';
 import { MessagingClient } from './messaging-client';
 import type { ConversationItem } from './messaging-client';
+import { mergeConversationPages } from './message-state';
+
+function ConversationRow({ item }: { item: ConversationItem }) {
+  const category =
+    item.listing.kind === 'VEHICLE'
+      ? 'Автомобиль'
+      : item.listing.kind === 'PART'
+        ? 'Запчасть'
+        : 'Объявление недоступно';
+  return (
+    <li>
+      <Link
+        prefetch={false}
+        className="account-conversation-row"
+        href={`/account/messages/${item.id}`}
+      >
+        <span className="account-conversation-row-head">
+          <strong>{item.listing.title}</strong>
+          <time dateTime={item.activityAt}>
+            {new Date(item.activityAt).toLocaleDateString('ru-RU')}
+          </time>
+        </span>
+        <span className="account-conversation-meta">
+          {category} · {item.otherParticipant.displayName}
+          {!item.canSend && <span> · Только чтение</span>}
+        </span>
+        <span className="account-conversation-preview">
+          {item.lastMessage?.body ??
+            (item.lastMessage ? 'Сообщение удалено' : 'Начните разговор')}
+        </span>
+        {item.unreadCount > 0 && (
+          <span
+            className="account-conversation-unread"
+            aria-label={`Непрочитанных: ${item.unreadCount}`}
+          >
+            {item.unreadCount > 99 ? '99+' : item.unreadCount}
+          </span>
+        )}
+      </Link>
+    </li>
+  );
+}
 
 export function MessagesScreen() {
   const { client } = useAuth();
@@ -14,97 +59,89 @@ export function MessagesScreen() {
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const active = useRef<AbortController | null>(null);
+  const loadingMore = useRef(false);
   const load = useCallback(
-    async (next?: string, append = false, signal?: AbortSignal) => {
+    async (next?: string) => {
+      if (next && loadingMore.current) return;
+      active.current?.abort();
+      const controller = new AbortController();
+      active.current = controller;
+      loadingMore.current = Boolean(next);
       setLoading(true);
       setError(false);
       try {
-        const page = await api.conversations(next, signal);
+        const page = await api.conversations(next, controller.signal);
+        if (controller.signal.aborted) return;
         setItems((current) =>
-          append ? mergeConversations(current, page.items) : page.items,
+          next
+            ? mergeConversationPages(current, page.items)
+            : mergeConversationPages(page.items, current),
         );
         setCursor(page.page.nextCursor);
       } catch {
-        if (!signal?.aborted) setError(true);
+        if (!controller.signal.aborted) setError(true);
       } finally {
-        if (!signal?.aborted) setLoading(false);
+        if (active.current === controller) {
+          active.current = null;
+          loadingMore.current = false;
+          setLoading(false);
+        }
       }
     },
     [api],
   );
   useEffect(() => {
-    const controller = new AbortController();
-    const bootstrap = window.setTimeout(
-      () => void load(undefined, false, controller.signal),
-      0,
-    );
-    const reconcile = () => void load();
-    const offCreated = realtime.on('message:created', reconcile);
-    const offUpdated = realtime.on('conversation:updated', reconcile);
-    const offRead = realtime.on('conversation:read', reconcile);
-    const offConnected = realtime.on('realtime:connected', reconcile);
-    const focus = () => void load();
-    window.addEventListener('focus', focus);
+    const timer = window.setTimeout(() => void load(), 0);
+    const refresh = () => void load();
+    const releases = [
+      'message:created',
+      'conversation:updated',
+      'conversation:read',
+      'realtime:connected',
+    ].map((event) => realtime.on(event, refresh));
+    window.addEventListener('focus', refresh);
     return () => {
-      window.clearTimeout(bootstrap);
-      controller.abort();
-      offCreated();
-      offUpdated();
-      offRead();
-      offConnected();
-      window.removeEventListener('focus', focus);
+      window.clearTimeout(timer);
+      active.current?.abort();
+      releases.forEach((release) => release());
+      window.removeEventListener('focus', refresh);
     };
   }, [load, realtime]);
-  if (loading && !items.length) return <p role="status">Загружаем диалоги…</p>;
+  if (loading && !items.length)
+    return <LoadingState label="Загружаем диалоги…" />;
   return (
-    <>
-      {error ? (
-        <p role="alert">
-          Не удалось загрузить диалоги.{' '}
-          <button onClick={() => void load()}>Повторить</button>
-        </p>
-      ) : null}
-      {!error && !items.length ? <p>Диалогов пока нет.</p> : null}
-      <ul className="conversation-list">
-        {items.map((item) => (
-          <li key={item.id}>
-            <Link prefetch={false} href={`/account/messages/${item.id}`}>
-              <strong>{listingTitle(item.listing)}</strong>
-              <span>{item.otherParticipant.displayName}</span>
-              <span>
-                {item.lastMessage?.body ??
-                  (item.lastMessage ? 'Сообщение удалено' : 'Начните разговор')}
-              </span>
-              {item.unreadCount ? (
-                <b aria-label={`Непрочитанных: ${item.unreadCount}`}>
-                  {item.unreadCount}
-                </b>
-              ) : null}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {cursor ? (
-        <button disabled={loading} onClick={() => void load(cursor, true)}>
-          Показать ещё
-        </button>
-      ) : null}
-    </>
+    <section className="account-messages" aria-label="Список диалогов">
+      {error && (
+        <ErrorState
+          description="Диалоги временно недоступны. Уже загруженные переписки остаются на экране."
+          onRetry={() => void load()}
+        />
+      )}
+      {!error && !items.length && (
+        <EmptyState
+          title="Диалогов пока нет"
+          description="Переписки появятся здесь после обращения к продавцу по объявлению."
+        />
+      )}
+      {items.length > 0 && (
+        <ul className="account-conversation-list">
+          {items.map((item) => (
+            <ConversationRow key={item.id} item={item} />
+          ))}
+        </ul>
+      )}
+      {cursor && (
+        <div className="account-list-controls">
+          <Button
+            variant="outline"
+            loading={loading}
+            onClick={() => void load(cursor)}
+          >
+            Показать ещё
+          </Button>
+        </div>
+      )}
+    </section>
   );
-}
-
-function mergeConversations(
-  current: ConversationItem[],
-  incoming: ConversationItem[],
-) {
-  const map = new Map(current.map((item) => [item.id, item]));
-  incoming.forEach((item) => map.set(item.id, item));
-  return [...map.values()].sort((a, b) =>
-    b.activityAt.localeCompare(a.activityAt),
-  );
-}
-function listingTitle(listing: Record<string, unknown>): string {
-  return typeof listing.title === 'string'
-    ? listing.title
-    : 'Объявление недоступно';
 }

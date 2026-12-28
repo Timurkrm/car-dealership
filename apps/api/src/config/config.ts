@@ -15,6 +15,7 @@ export interface AppConfig {
   environment: Environment;
   port: number;
   webUrl: string;
+  aiModeration: boolean;
   swagger: boolean;
   logLevel: LogLevel;
   observability: {
@@ -155,6 +156,7 @@ export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
     observability: {
       metricsEnabled: boolean('METRICS_ENABLED', false),
     },
+    aiModeration: boolean('AI_MODERATION_ENABLED', false),
     swagger: boolean('SWAGGER_ENABLED', environment === 'development'),
     runtime: {
       shutdownTimeoutMs: boundedInteger(

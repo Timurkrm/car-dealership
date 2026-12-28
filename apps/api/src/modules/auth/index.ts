@@ -3,6 +3,7 @@ export {
   AuthenticationGuard,
   AuthOriginGuard,
   RolesGuard,
+  SellerGuard,
   CurrentPrincipal,
   RequireRoles,
 } from './http/auth.guards';

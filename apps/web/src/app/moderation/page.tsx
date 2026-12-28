@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ModerationDashboard } from '../../features/administration/listing-moderation-screens';
+import { ModerationDashboard } from '../../features/administration/moderation-dashboard';
 import { WorkspaceAccess } from '../../features/administration/workspace-access';
 
 export const metadata: Metadata = {

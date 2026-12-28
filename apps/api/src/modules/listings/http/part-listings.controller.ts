@@ -21,7 +21,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { AuthenticationGuard, CurrentPrincipal } from '../../auth';
+import { AuthenticationGuard, CurrentPrincipal, SellerGuard } from '../../auth';
 import type { AuthenticatedPrincipal } from '../../auth';
 import { ApiErrorResponse } from '../../../platform/http/api-error';
 import {
@@ -66,7 +66,7 @@ export class PartListingsController {
     return this.queries.publicPartDetail(id);
   }
   @Post()
-  @UseGuards(AuthenticationGuard, RequestRateGuard)
+  @UseGuards(AuthenticationGuard, SellerGuard, RequestRateGuard)
   @RequestRate('listingCreate')
   @ApiBearerAuth()
   @ApiCreatedResponse({
@@ -74,7 +74,11 @@ export class PartListingsController {
     headers: { ETag: { schema: { type: 'string', example: '"1"' } } },
   })
   @ApiResponse({ status: 401, type: ApiErrorResponse })
-  @ApiResponse({ status: 403, type: ApiErrorResponse })
+  @ApiResponse({
+    status: 403,
+    type: ApiErrorResponse,
+    description: 'SELLER_ACCESS_FORBIDDEN for moderator accounts.',
+  })
   @ApiBody({ type: CreatePartListingInput })
   async create(
     @CurrentPrincipal() principal: AuthenticatedPrincipal,
@@ -89,10 +93,14 @@ export class PartListingsController {
 @Controller({ path: 'me/part-listings', version: '1' })
 @ApiTags('Part Listings')
 @ApiBearerAuth()
-@UseGuards(AuthenticationGuard, RequestRateGuard)
+@UseGuards(AuthenticationGuard, SellerGuard, RequestRateGuard)
 @ApiResponse({ status: 400, type: ApiErrorResponse })
 @ApiResponse({ status: 401, type: ApiErrorResponse })
-@ApiResponse({ status: 403, type: ApiErrorResponse })
+@ApiResponse({
+  status: 403,
+  type: ApiErrorResponse,
+  description: 'SELLER_ACCESS_FORBIDDEN for moderator accounts.',
+})
 @ApiResponse({ status: 404, type: ApiErrorResponse })
 @ApiResponse({
   status: 409,

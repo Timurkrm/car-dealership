@@ -4,10 +4,12 @@ dist
 .next
 .test-build
 package-lock.json
-AGENTS.md
 apps/web/public/maplibre
 .env*
 **/next-env.d.ts
 playwright-report
 test-results
 qa-results
+coursework/experiment.html
+coursework/research/results/metrics.json
+coursework/demo/*.geojson

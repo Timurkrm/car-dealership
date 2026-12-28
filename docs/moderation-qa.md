@@ -2,6 +2,13 @@
 
 Use a local USER seller, a second USER reporter, a MODERATOR and an ADMIN. Grant development ADMIN only through the documented command. Do not use production data.
 
+## Moderator workspace
+
+- Sign in as a moderator at `/login` and verify the browser lands on `/moderation`. Check pending Cars and Parts, open reports and refresh.
+- Check desktop and mobile navigation, the home page and the account overview for seller links. Direct visits to `/sell/car`, `/sell/part` and `/account/listings` must explain the restriction and offer a way back.
+- Verify both create routes and owner endpoints return HTTP 403 `SELLER_ACCESS_FORBIDDEN` for a moderator. Confirm that sellers can still manage their own offers and cannot open either queue.
+- Grant moderation to a test seller with submitted offers and a reported listing. Their own listings and related listing reports must be absent from their queues and inaccessible by ID. An independent reviewer should still see them.
+
 ## Listing moderation
 
 - Open `/moderation/listings` at desktop and mobile widths; verify loading, empty, error, type filter, refresh and Load more.

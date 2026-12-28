@@ -34,6 +34,7 @@ const tables = [
   'listings',
   'listing_locations',
   'listing_media',
+  'moderation_ai_reviews',
   'favorites',
   'saved_searches',
   'conversations',
@@ -101,16 +102,27 @@ test(
               'MessagingRealtime1790300000000',
               'AccountEmailDelivery1790400000000',
               'MessagingModerationReadOnly1790500000000',
+              'LocalModerationReview1790600000000',
             ],
           );
           assert.deepEqual(await source.runMigrations(), []);
+          await source.undoLastMigration();
+          assert.deepEqual(
+            await source.query(
+              "SELECT to_regclass('moderation_ai_reviews')::text AS name",
+            ),
+            [{ name: null }],
+          );
+          assert.equal((await source.runMigrations()).length, 1);
+          await source.undoLastMigration();
           await source.undoLastMigration();
           const moderationMessagingRollback: { column_name: string }[] =
             await source.query(
               "SELECT column_name FROM information_schema.columns WHERE table_name='conversations' AND column_name='send_disabled_at'",
             );
           assert.equal(moderationMessagingRollback.length, 0);
-          assert.equal((await source.runMigrations()).length, 1);
+          assert.equal((await source.runMigrations()).length, 2);
+          await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
           const accountRollback: { deliveries: string | null }[] =
@@ -118,7 +130,8 @@ test(
               "SELECT to_regclass('notification_deliveries')::text AS deliveries",
             );
           assert.equal(accountRollback[0]?.deliveries, null);
-          assert.equal((await source.runMigrations()).length, 2);
+          assert.equal((await source.runMigrations()).length, 3);
+          await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
@@ -127,7 +140,8 @@ test(
               "SELECT column_name FROM information_schema.columns WHERE table_name='conversations' AND column_name='buyer_id'",
             );
           assert.equal(messagingRollback.length, 0);
-          assert.equal((await source.runMigrations()).length, 3);
+          assert.equal((await source.runMigrations()).length, 4);
+          await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
@@ -137,7 +151,8 @@ test(
               "SELECT to_regclass('outbox_events')::text AS relation",
             );
           assert.equal(engagementRollback[0]?.relation, null);
-          assert.equal((await source.runMigrations()).length, 4);
+          assert.equal((await source.runMigrations()).length, 5);
+          await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
@@ -148,7 +163,8 @@ test(
               "SELECT to_regclass('ix_reports_status_queue')::text AS index",
             );
           assert.equal(moderationRollback[0]?.index, null);
-          assert.equal((await source.runMigrations()).length, 5);
+          assert.equal((await source.runMigrations()).length, 6);
+          await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
@@ -160,7 +176,8 @@ test(
             "SELECT to_regclass('ix_listing_locations_public_point')::text AS index",
           );
           assert.equal(searchRollback[0]?.index, null);
-          assert.equal((await source.runMigrations()).length, 7);
+          assert.equal((await source.runMigrations()).length, 8);
+          await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
@@ -174,7 +191,8 @@ test(
               "SELECT to_regclass('listing_media_variants')::text AS relation",
             );
           assert.equal(mediaRollback[0]?.relation, null);
-          assert.equal((await source.runMigrations()).length, 8);
+          assert.equal((await source.runMigrations()).length, 9);
+          await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
@@ -188,7 +206,8 @@ test(
             "SELECT to_regclass('ix_listings_seller_updated')::text AS index",
           );
           assert.equal(indexRollback[0]?.index, null);
-          assert.equal((await source.runMigrations()).length, 9);
+          assert.equal((await source.runMigrations()).length, 10);
+          await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
@@ -207,7 +226,8 @@ test(
           );
           assert.equal(authRollback[0]?.relation, null);
           assert.equal(authRollback[0]?.users, 'users');
-          assert.equal((await source.runMigrations()).length, 10);
+          assert.equal((await source.runMigrations()).length, 11);
+          await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
           await source.undoLastMigration();
@@ -235,7 +255,7 @@ test(
             'SELECT PostGIS_Version() AS version',
           );
           assert.equal(typeof version[0]?.version, 'string');
-          assert.equal((await source.runMigrations()).length, 12);
+          assert.equal((await source.runMigrations()).length, 13);
           assert.deepEqual(await source.runMigrations(), []);
         },
       );
@@ -251,7 +271,7 @@ test(
               relations.some((row) => row.table_name === table),
               table,
             );
-          assert.equal(source.entityMetadatas.length, 32);
+          assert.equal(source.entityMetadatas.length, 33);
           const schemaChanges = await source.driver.createSchemaBuilder().log();
           assert.deepEqual(
             schemaChanges.upQueries.map((query) => query.query),

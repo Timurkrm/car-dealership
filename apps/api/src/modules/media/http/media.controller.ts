@@ -21,7 +21,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { AuthenticationGuard, CurrentPrincipal } from '../../auth';
+import { AuthenticationGuard, CurrentPrincipal, SellerGuard } from '../../auth';
 import type { AuthenticatedPrincipal } from '../../auth';
 import {
   RequestRate,
@@ -37,7 +37,7 @@ import {
   MediaOrderInput,
 } from './media.dto';
 @Controller({ path: 'me/listings/:listingId/media', version: '1' })
-@UseGuards(AuthenticationGuard, RequestRateGuard)
+@UseGuards(AuthenticationGuard, SellerGuard, RequestRateGuard)
 @ApiBearerAuth()
 @ApiTags('Listing photos')
 @ApiResponse({
@@ -47,7 +47,11 @@ import {
     'VALIDATION_ERROR, MEDIA_FILE_TOO_LARGE, MEDIA_INVALID_IMAGE, MEDIA_UNSUPPORTED_TYPE, MEDIA_OBJECT_NOT_FOUND, MEDIA_INVALID_ORDER',
 })
 @ApiResponse({ status: 401, type: ApiErrorResponse })
-@ApiResponse({ status: 403, type: ApiErrorResponse })
+@ApiResponse({
+  status: 403,
+  type: ApiErrorResponse,
+  description: 'SELLER_ACCESS_FORBIDDEN for moderator accounts.',
+})
 @ApiResponse({
   status: 404,
   type: ApiErrorResponse,

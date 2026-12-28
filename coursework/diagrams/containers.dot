@@ -1,0 +1,10 @@
+digraph G { graph[pad=0.15,nodesep=0.3,ranksep=0.44,bgcolor="white",fontname="Arial"]; node[shape=box,style=filled,color="#416283",fontcolor="#102B4C",fillcolor="#F1F6FC",fontname="Arial",fontsize=17,margin="0.14,0.10"]; edge[fontname="Arial",fontsize=14,color="#36597b",fontcolor="#233d5b",arrowsize=0.72];
+
+b[label="Браузер\nReact, MapLibre"]; w[label="Next.js\nРендеринг страниц"];
+n[label="NestJS\nHTTP и Socket.IO",fillcolor="#d9e8fc"];o[label="Обработчики\nфоновых задач"];
+d[label="PostgreSQL\nPostGIS"];r[label="Redis\nОчереди и лимиты"];s[label="Хранилище S3\nФотографии"];
+b->w[label="HTTPS"];w->n[label="REST"];b->n[label="REST и события"];
+n->d[label="SQL"];n->r[label="Лимиты"];o->d[label="Задания"];o->r[label="BullMQ"];o->s[label="Варианты"];b->s[label="По ссылке"];
+{rank=same;b;w} {rank=same;n;o}
+
+}

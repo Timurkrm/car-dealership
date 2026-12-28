@@ -9,6 +9,21 @@ The current release candidate is `0.1.0-rc.1`. Repository artifacts are ready
 for client handoff; deployment to real staging and production remains dependent
 on client-owned infrastructure and credentials.
 
+## Курсовой проект
+
+Тема работы — «Разработка веб-приложения для покупки и продажи автомобилей с геолокационным поиском объявлений».
+
+**Курбанов Тимур Магомедович** · СКФУ · ПИЖ-б-о-23-1 · 2026 г.
+
+Руководитель проекта — Свистунов Игорь Викторович, доцент межинститутской базовой кафедры.
+
+[Запуск без Docker](coursework/README.md) · [Пояснительная записка](coursework/Пояснительная%20записка.pdf) · [Доклад](coursework/Доклад.md) · [Презентация](coursework/Защита-2026.pptx)
+
+На Windows запустите `course-demo.cmd`. На стенде можно публиковать объявления,
+искать автомобили и запчасти на карте и проверять их в кабинете модератора.
+Для демонстрации ИИ нужен отдельный [локальный запуск модели](coursework/README.md#локальная-проверка-объявлений-с-ии).
+Сохранённые [результаты трёх серий проверок](coursework/research/README.md) можно пересчитать без модели.
+
 ## Architecture
 
 ```text

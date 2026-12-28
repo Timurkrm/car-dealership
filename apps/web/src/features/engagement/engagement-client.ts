@@ -295,6 +295,8 @@ function parseNotification(value: unknown): NotificationItem {
   )
     return invalid();
   const target = row.target === null ? null : object(row.target);
+  if (target && target.kind !== 'CONVERSATION' && target.kind !== 'LISTING')
+    return invalid();
   return {
     id: uuid(row.id),
     type: text(row.type),

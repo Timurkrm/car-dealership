@@ -1,3 +1,4 @@
+import { SellerOnly } from '../listings/seller-only';
 import { MarketplaceResult } from '../results/marketplace-result';
 import { ResultLayout, ResultLoading } from '../results/result-layout';
 import type { LatestState } from './home-listings';
@@ -36,9 +37,11 @@ export function LatestContent({
         }
         description="Сейчас в этом разделе нет опубликованных объявлений."
         action={
-          <ButtonLink href="/sell" variant="outline">
-            Разместить объявление
-          </ButtonLink>
+          <SellerOnly>
+            <ButtonLink href="/sell" variant="outline">
+              Разместить объявление
+            </ButtonLink>
+          </SellerOnly>
         }
       />
     );

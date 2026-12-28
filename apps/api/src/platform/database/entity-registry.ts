@@ -25,6 +25,7 @@ import { Conversation } from '../../modules/messaging/infrastructure/persistence
 import { ConversationParticipant } from '../../modules/messaging/infrastructure/persistence/conversation-participant.entity';
 import { Message } from '../../modules/messaging/infrastructure/persistence/message.entity';
 import { Notification } from '../../modules/notifications/infrastructure/persistence/notification.entity';
+import { AiReview } from '../../modules/moderation/infrastructure/persistence/ai-review.entity';
 import { Report } from '../../modules/moderation/infrastructure/persistence/report.entity';
 import { ModerationAction } from '../../modules/moderation/infrastructure/persistence/moderation-action.entity';
 import { AuditLog } from '../../modules/audit/infrastructure/persistence/audit-log.entity';
@@ -60,6 +61,7 @@ export const marketplaceEntities = [
   Message,
   Notification,
   Report,
+  AiReview,
   ModerationAction,
   AuditLog,
   OutboxEvent,

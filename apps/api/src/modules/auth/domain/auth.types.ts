@@ -38,6 +38,11 @@ export function sessionFailure(
     return 'SESSION_EXPIRED';
   return null;
 }
+/** USER is retained when a seller becomes a moderator. Moderation takes precedence. */
+export function canSell(roles: readonly UserRoleName[]): boolean {
+  return roles.includes('USER') && !roles.includes('MODERATOR');
+}
+
 /** Any-of semantics; ADMIN is not implicitly MODERATOR. */
 export function hasRequiredRole(
   roles: readonly UserRoleName[],

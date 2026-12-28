@@ -1,6 +1,7 @@
 'use client';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isModerator } from '../administration/workspace-types';
 import { loginHref } from '../auth/auth-return';
 import { useAuth } from '../auth/auth-provider';
 import { MessagingClient } from './messaging-client';
@@ -24,20 +25,48 @@ export function ContactSellerButton({
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [error, setError] = useState(false);
-  const [identity, setIdentity] = useState<{ id: string; marker: string } | null>(null);
+  const [identity, setIdentity] = useState<{
+    listingId: string;
+    id: string;
+    marker: string;
+  } | null>(null);
   useEffect(() => {
     let active = true;
-    if (user) void sellerMarker(listingId, user.id).then(marker => {
-      if (active) setIdentity({ id: user.id, marker });
-    }).catch(() => { /* Keep the action disabled if comparison is unavailable. */ });
-    return () => { active = false; };
+    if (user)
+      void sellerMarker(listingId, user.id)
+        .then((marker) => {
+          if (active) setIdentity({ listingId, id: user.id, marker });
+        })
+        .catch(() => {
+          /* Keep the action disabled if comparison is unavailable. */
+        });
+    return () => {
+      active = false;
+    };
   }, [listingId, user]);
-  if (status === 'authenticated' && identity?.id === user?.id && identity?.marker === sellerIdentity)
-    return <ButtonLink variant="outline" href={`/account/listings/${listingId}`}>Управлять объявлением</ButtonLink>;
+  if (
+    status === 'authenticated' &&
+    identity?.listingId === listingId &&
+    identity?.id === user?.id &&
+    identity?.marker === sellerIdentity
+  )
+    return isModerator(user?.roles ?? []) ? null : (
+      <ButtonLink variant="outline" href={`/account/listings/${listingId}`}>
+        Управлять объявлением
+      </ButtonLink>
+    );
   if (!published) return <Button disabled>Объявление продано</Button>;
   if (status === 'anonymous')
-    return <ButtonLink href={loginHref(pathname)}><Icon name="message" /> Написать продавцу</ButtonLink>;
-  if (status !== 'authenticated' || identity?.id !== user?.id)
+    return (
+      <ButtonLink href={loginHref(pathname)}>
+        <Icon name="message" /> Написать продавцу
+      </ButtonLink>
+    );
+  if (
+    status !== 'authenticated' ||
+    identity?.listingId !== listingId ||
+    identity?.id !== user?.id
+  )
     return <Button disabled>Написать продавцу</Button>;
   return (
     <div className="contact-seller">
@@ -61,7 +90,9 @@ export function ContactSellerButton({
       >
         <Icon name="message" /> Написать продавцу
       </Button>
-      {error ? <span role="alert">Не удалось открыть чат. Попробуйте ещё раз.</span> : null}
+      {error ? (
+        <span role="alert">Не удалось открыть чат. Попробуйте ещё раз.</span>
+      ) : null}
     </div>
   );
 }

@@ -118,6 +118,8 @@ test('missing media is a neutral subtype placeholder without a broken img', () =
   }
 });
 test('money stays exact across two-decimal and zero-decimal currencies', () => {
+  assert.equal(resultPrice('2300000', 'EUR'), '23 000 EUR');
+  assert.equal(resultPrice('2300001', 'EUR'), '23 000,01 EUR');
   assert.equal(resultPrice('199999900', 'EUR'), '1 999 999 EUR');
   assert.equal(resultPrice('1999999', 'JPY'), '1 999 999 JPY');
 });

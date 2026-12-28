@@ -12,7 +12,11 @@ export const users = {
   secondSeller: 'seller2@example.test',
 } as const;
 
-export function observeBrowserErrors(page: Page) {
+export function observeBrowserErrors(
+  page: Page,
+  expectedConsoleStatuses: number[] = [],
+  expectedConsoleMessages: string[] = [],
+) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
@@ -20,7 +24,11 @@ export function observeBrowserErrors(page: Page) {
     // Anonymous bootstrap intentionally probes the HttpOnly refresh cookie.
     if (
       message.type() === 'error' &&
-      !value.includes('the server responded with a status of 401')
+      !value.includes('the server responded with a status of 401') &&
+      !expectedConsoleStatuses.some((status) =>
+        value.includes(`the server responded with a status of ${status}`),
+      ) &&
+      !expectedConsoleMessages.some((message) => value.includes(message))
     )
       errors.push(`console: ${value}`);
   });
@@ -37,7 +45,9 @@ export async function login(page: Page, email = users.buyer) {
   await form.getByLabel('Email').fill(email);
   await form.getByLabel('Пароль').fill(password);
   await form.getByRole('button', { name: 'Вход' }).click();
-  await expect(page).toHaveURL(/\/account/);
+  await expect(page).toHaveURL(
+    email === users.moderator ? /\/moderation$/ : /\/account/,
+  );
 }
 
 export async function issueActionToken(

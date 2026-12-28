@@ -1,0 +1,8 @@
+digraph G { graph[pad=0.15,nodesep=0.3,ranksep=0.44,bgcolor="white",fontname="Arial"]; node[shape=box,style=filled,color="#416283",fontcolor="#102B4C",fillcolor="#F1F6FC",fontname="Arial",fontsize=17,margin="0.14,0.10"]; edge[fontname="Arial",fontsize=14,color="#36597b",fontcolor="#233d5b",arrowsize=0.72];
+
+node[shape=record];
+a[label="{Каталог автомобилей|{Фильтры\nМарка и цена\nРадиус|Список\nСортировка\nКарточки|Карта\nМетки\nМасштаб}}"];
+b[label="{Объявление|{Галерея и параметры|Цена и продавец}}"];
+c[label="Переписка"];d[label="Избранное"];a->b[label="Открыть"];b->c[label="Написать продавцу"];b->d[label="Сохранить"];
+
+}

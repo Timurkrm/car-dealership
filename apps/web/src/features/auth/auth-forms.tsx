@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AuthApiError } from './auth-client';
 import { useAuth } from './auth-provider';
-import { safeReturnTo } from './auth-return';
+import { loginDestination, safeReturnTo } from './auth-return';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/field';
 import { Alert } from '../../components/ui/feedback';
@@ -96,7 +96,12 @@ export function AuthForm({ kind }: { kind: FormKind }) {
       if (kind === 'login') {
         await client.login(email, String(values.get('password') ?? ''));
         form.reset();
-        router.replace(returnTo.current);
+        router.replace(
+          loginDestination(
+            returnTo.current,
+            client.getSnapshot().user?.roles ?? [],
+          ),
+        );
       }
       if (kind === 'register') {
         await client.post('register', {

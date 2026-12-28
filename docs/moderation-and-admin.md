@@ -8,16 +8,29 @@ PostgreSQL is authoritative. Listing decisions, report resolution, moderation hi
 
 ## Roles
 
-| Capability                            | USER |      MODERATOR |          ADMIN |
-| ------------------------------------- | ---: | -------------: | -------------: |
-| Create an authenticated report        |  yes | with USER role | with USER role |
-| Read listing/report moderation queues |   no |            yes |            yes |
-| Approve, reject or remove a listing   |   no |            yes |            yes |
-| Resolve or dismiss reports            |   no |            yes |            yes |
-| List/manage users and roles           |   no |             no |            yes |
-| Read security/admin audit             |   no |             no |            yes |
+| Capability                            | USER |      MODERATOR |                        ADMIN |
+| ------------------------------------- | ---: | -------------: | ---------------------------: |
+| Sell or manage own listings and media |  yes |             no | with USER, without MODERATOR |
+| Create an authenticated report        |  yes | with USER role |               with USER role |
+| Read listing/report moderation queues |   no |            yes |                          yes |
+| Approve, reject or remove a listing   |   no |            yes |                          yes |
+| Resolve or dismiss reports            |   no |            yes |                          yes |
+| List/manage users and roles           |   no |             no |                          yes |
+| Read security/admin audit             |   no |             no |                          yes |
+
+Moderators land on `/moderation` at sign-in. The dashboard links to pending listings and open reports. Counts are bounded to the first 20 results and show `20+` when another page exists. `SellerGuard` denies seller endpoints with HTTP 403 `SELLER_ACCESS_FORBIDDEN` whenever the persisted roles include `MODERATOR`, even alongside `USER` or `ADMIN`. Existing offers are preserved. Reviewers cannot moderate their own listings or the reports targeting those listings. Both queues exclude them before pagination, and direct access returns HTTP 403 `MODERATION_OWN_LISTING`.
 
 `RequireRoles` and the existing guards enforce HTTP access. Application services repeat the MODERATOR/ADMIN boundary before executing commands. Persisted roles and account status are read for every protected request, so role revocation and account suspension take effect without waiting for an access-token expiry.
+
+## Local text and photo review
+
+Set `AI_MODERATION_ENABLED=true` on a single API instance with the local llama.cpp server listening on loopback port 18089. Default off outside the coursework demo. See [local setup and examples](../coursework/README.md). Never publish the model port. The backend sends title, up to 2,000 description characters, price and a structured subtype summary to Qwen3-VL-2B-Instruct Q4_K_M. Seller identity, VIN fields, location records, storage URLs and unprocessed uploads are excluded. Free text and photos may themselves contain personal information. No cloud fallback. Only bounded re-encoded READY medium variants are eligible, primary first, then up to two others. Each photograph is classified without a product label before comparison with the offered model or part name. The model cannot invoke tools or change listing state. Only fixed flags and verdicts are accepted. A separate rule scans the full text for explicit Russian deposit requests.
+
+Pending rows are the durable work queue. A single background loop checks every five seconds when idle. Workers lock one listing with SKIP LOCKED, store a five-minute lease and release the lock before storage or inference. Each model call has a 45-second timeout and each review has a three-minute inference budget. Late results require the original version, lease and pending status. One row per listing retains the latest assessment. A new submission supersedes previous results. Failures require manual retry. A crashed worker's expired lease can be reclaimed.
+
+The existing moderation queue preserves oldest-first pagination and adds state and risk badges. Refresh the queue to see updates. Pending detail includes aiReview with state, updatedAt and result. The detail panel polls while work is outstanding. POST `/api/v1/moderation/listings/:id/ai-review` accepts an empty object, current If-Match and moderator authentication. It returns 202 for a queued or running request. Disabled analysis returns 503. Existing role, ownership and version protections apply. The model has no authority to approve, reject or remove. Seller and public DTOs omit assessments.
+
+High risk flags a possible deposit request or payment link. Medium indicates contradictions, spam or photo concerns. Missing checks or incomplete coverage prevent a low rating. Reviewers must verify the evidence. Exact model identification, valuation, deduplication and authenticity detection are outside this check.
 
 ## Listing moderation
 

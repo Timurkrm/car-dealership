@@ -1,19 +1,13 @@
-import { AccountNavigation } from '../../../features/account/account-navigation';
+import { AccountShell } from '../../../features/account/account-shell';
 import { ProfileScreen } from '../../../features/account/profile-screen';
-import { EngagementBoundary } from '../../../features/engagement/engagement-boundary';
-import { Container, PageHeader } from '../../../components/ui/layout';
 export const metadata = { title: 'Профиль' };
 export default function Page() {
   return (
-    <Container as="main" id="main">
-      <PageHeader
-        title="Профиль"
-        description="Ваши данные в Automotive Marketplace."
-      />
-      <AccountNavigation />
-      <EngagementBoundary>
-        <ProfileScreen />
-      </EngagementBoundary>
-    </Container>
+    <AccountShell
+      title="Профиль"
+      description="Ваши данные в Automotive Marketplace."
+    >
+      <ProfileScreen />
+    </AccountShell>
   );
 }

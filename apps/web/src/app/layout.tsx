@@ -11,8 +11,13 @@ import { AuthProvider } from '../features/auth/auth-provider';
 import { PublicShell } from '../features/shell/public-shell';
 import { RealtimeProvider } from '../features/realtime/realtime-provider';
 import { FavoriteProvider } from '../features/engagement/favorite-provider';
+import { UnreadCountsProvider } from '../features/engagement/use-unread-counts';
 import '../styles/results.css';
 import '../styles/search.css';
+import '../styles/detail.css';
+import '../styles/seller.css';
+import '../styles/account.css';
+import '../styles/ai-review.css';
 
 export const metadata: Metadata = {
   title: 'Automotive Marketplace',
@@ -24,9 +29,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <AuthProvider>
           <RealtimeProvider>
-            <FavoriteProvider>
-              <PublicShell>{children}</PublicShell>
-            </FavoriteProvider>
+            <UnreadCountsProvider>
+              <FavoriteProvider>
+                <PublicShell>{children}</PublicShell>
+              </FavoriteProvider>
+            </UnreadCountsProvider>
           </RealtimeProvider>
         </AuthProvider>
       </body>

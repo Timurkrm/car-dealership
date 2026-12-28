@@ -1,3 +1,15 @@
+import { isModerator, type Role } from '../administration/workspace-types';
+
+export function loginDestination(path: string, roles: readonly Role[]): string {
+  if (
+    isModerator(roles) &&
+    (path === '/account' ||
+      /^\/(?:sell|account\/listings)(?:[/?#]|$)/.test(path))
+  )
+    return '/moderation';
+  return path;
+}
+
 export function loginHref(returnTo: string): string {
   return `/login?returnTo=${encodeURIComponent(returnTo)}`;
 }

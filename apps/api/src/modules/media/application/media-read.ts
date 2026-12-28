@@ -96,6 +96,38 @@ export class MediaReadService extends ListingMediaPort {
     }
     return result;
   }
+  async reviewPhotos(listingId: string, manager: EntityManager) {
+    const rows = await manager.find(ListingMedia, {
+      where: { listingId, status: 'READY' },
+      select: { id: true, sortOrder: true, isPrimary: true },
+      order: { isPrimary: 'DESC', sortOrder: 'ASC', id: 'ASC' },
+      take: 4,
+    });
+    const selected = rows.slice(0, 3);
+    const variants = await manager
+      .getRepository(MediaVariant)
+      .createQueryBuilder('v')
+      .addSelect('v.storageKey')
+      .where({ mediaId: In(selected.map((row) => row.id)), kind: 'medium' })
+      .getMany();
+    return {
+      more: rows.length > 3,
+      photos: selected.map((row) => ({
+        id: row.id,
+        read: async () => {
+          const variant = variants.find((v) => v.mediaId === row.id);
+          const limit = 4 * 1024 * 1024;
+          if (!variant || variant.size > limit)
+            throw new Error('Missing processed photo');
+          const head = await this.storage.head(variant.storageKey);
+          if (!head || head.size !== variant.size)
+            throw new Error('Changed processed photo');
+          return this.storage.readBounded(variant.storageKey, limit, head.etag);
+        },
+      })),
+    };
+  }
+
   async assertSubmissionReady(
     id: string,
     manager: EntityManager,

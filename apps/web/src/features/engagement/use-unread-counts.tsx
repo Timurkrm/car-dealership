@@ -1,16 +1,31 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import type { ReactNode } from 'react';
 import { useAuth } from '../auth/auth-provider';
 import { useRealtime } from '../realtime/realtime-provider';
 import { MessagingClient } from '../messaging/messaging-client';
 import { EngagementClient } from './engagement-client';
 
-/** One owner in the persistent header, shared by both responsive presentations. */
-export function useUnreadCounts() {
+type Counts = { notifications: number | null; messages: number | null };
+type UnreadState = Counts & { refresh: () => void };
+const UnreadContext = createContext<UnreadState | null>(null);
+
+/** One fetch owner serves Header and account navigation. */
+export function UnreadCountsProvider({ children }: { children: ReactNode }) {
   const { client, status, user } = useAuth();
   const realtime = useRealtime();
   const api = useMemo(() => new EngagementClient(client), [client]);
   const messages = useMemo(() => new MessagingClient(client), [client]);
+  const refreshRef = useRef<() => void>(() => undefined);
+  const refresh = useCallback(() => refreshRef.current(), []);
   const identity = status === 'authenticated' ? user?.id : undefined;
   const [state, setState] = useState<{
     identity?: string;
@@ -55,6 +70,7 @@ export function useUnreadCounts() {
         void refresh();
       }, 100);
     };
+    refreshRef.current = schedule;
     void refresh();
     const releases = [
       'notification:created',
@@ -67,12 +83,25 @@ export function useUnreadCounts() {
     window.addEventListener('focus', schedule);
     return () => {
       controller.abort();
+      refreshRef.current = () => undefined;
       clearTimeout(timer);
       releases.forEach((release) => release());
       window.removeEventListener('focus', schedule);
     };
   }, [api, messages, realtime, identity]);
-  return identity && state.identity === identity
-    ? state
-    : { notifications: null, messages: null };
+  const counts =
+    identity && state.identity === identity
+      ? state
+      : { notifications: null, messages: null };
+  return (
+    <UnreadContext.Provider value={{ ...counts, refresh }}>
+      {children}
+    </UnreadContext.Provider>
+  );
+}
+
+export function useUnreadCounts(): UnreadState {
+  const value = useContext(UnreadContext);
+  if (!value) throw new Error('UnreadCountsProvider is required');
+  return value;
 }

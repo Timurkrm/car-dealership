@@ -17,6 +17,7 @@ import {
   AuthenticationGuard,
   AuthOriginGuard,
   RolesGuard,
+  SellerGuard,
 } from './http/auth.guards';
 import { AuthRateGuard, AuthRateLimiter } from './http/auth-rate.guard';
 import { AccountSessionsService } from './application/account-sessions.service';
@@ -43,6 +44,7 @@ import { EmailChangeService } from './application/email-change.service';
     AuthenticationGuard,
     AuthOriginGuard,
     RolesGuard,
+    SellerGuard,
     AuthRateGuard,
     AuthRateLimiter,
   ],
@@ -50,6 +52,7 @@ import { EmailChangeService } from './application/email-change.service';
     AuthenticationGuard,
     AuthOriginGuard,
     RolesGuard,
+    SellerGuard,
     SessionService,
     SessionAdministration,
     AccountSessionsService,

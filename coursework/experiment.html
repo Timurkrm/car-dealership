@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Радиус поиска и видимость автомобилей</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6fb;
+      color: #142844;
+      font:
+        17px/1.5 'Segoe UI',
+        sans-serif;
+    }
+    main {
+      max-width: 1070px;
+      margin: auto;
+      padding: 5vh 24px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 650;
+      color: #335bc1;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 54px);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      margin: 0.75em 0 0.45em;
+    }
+    p {
+      max-width: 850px;
+    }
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 26px 0 22px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    legend {
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+    button {
+      font: inherit;
+      background: white;
+      color: inherit;
+      padding: 12px 24px;
+      min-height: 48px;
+      border: 1px solid #bac8d9;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button[aria-pressed='true'] {
+      color: white;
+      background: #2253bd;
+      border-color: #2253bd;
+    }
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #985100;
+      outline-offset: 3px;
+    }
+    article {
+      padding: 18px 26px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 6px 24px #0020400a;
+    }
+    h2 {
+      font-size: 24px;
+      margin: 6px 0 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th,
+    td {
+      padding: 13px 6px;
+      border-bottom: 1px solid #dfe5ef;
+    }
+    th {
+      font-size: 15px;
+      color: #425875;
+    }
+    .yes {
+      color: #006745;
+    }
+    .no {
+      color: #924914;
+    }
+    pre,
+    code {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+    summary {
+      cursor: pointer;
+      color: #143d91;
+    }
+    pre {
+      max-height: 330px;
+      overflow: auto;
+    }
+    footer {
+      font-size: 14px;
+      margin-top: 24px;
+      color: #435873;
+    }
+    @media (max-width: 600px) {
+      main {
+        padding: 18px 12px;
+      }
+      article {
+        padding: 12px;
+      }
+      td,
+      th {
+        font-size: 14px;
+        padding: 12px 2px;
+      }
+      header {
+        display: block;
+      }
+      button {
+        padding: 8px 13px;
+      }
+      h2 {
+        font-size: 19px;
+      }
+    }
+  </style>
+  <main>
+    <header>Automotive Marketplace <span>СКФУ, 2026</span></header>
+    <h1>Какие автомобили попадут на карту?</h1>
+    <p>
+      Три учебных объявления BMW 3 Series. Начало поиска в Амстердаме. Выберите
+      радиус, чтобы сравнить ответы каталога и карты из одного запуска PostGIS.
+    </p>
+    <fieldset id="buttons"><legend>Радиус поиска</legend></fieldset>
+    <article>
+      <div aria-live="polite">
+        <h2 id="count"></h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Город</th>
+              <th>Расстояние</th>
+              <th>Метка</th>
+            </tr>
+          </thead>
+          <tbody id="results"></tbody>
+        </table>
+        <p id="note"></p>
+      </div>
+      <details>
+        <summary>Посмотреть запрос и ответы API</summary>
+        <pre id="raw"></pre>
+      </details>
+    </article>
+    <footer>
+      Это сохранённые результаты проверки. Для повторного запуска выполните
+      <code>npm run course:check</code>. Страница не обращается к сети и не
+      запрашивает ваше местоположение.
+    </footer>
+  </main>
+  <script type="application/json" id="data">
+    [{"km":0,"params":{"type":"VEHICLE","lat":"52.3676","lng":"4.9041","sort":"distance"},"page":{"items":[{"id":"60000000-0000-4000-8000-000000000001","title":"BMW 3 Series — Amsterdam","price":{"amountMinor":"2500000","currency":"EUR"},"publishedAt":"2026-01-02T00:00:00.000000Z","cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Amsterdam","region":null,"countryCode":"NL","publicPoint":{"latitude":52.37,"longitude":4.9},"distanceMeters":0},"type":"VEHICLE","vehicle":{"make":{"id":"10000000-0000-4000-8000-000000000001","name":"BMW"},"model":{"id":"20000000-0000-4000-8000-000000000001","name":"3 Series"},"generation":{"id":"30000000-0000-4000-8000-000000000001","name":"G20"},"year":2022,"mileageKm":0,"bodyType":"SEDAN","fuelType":"PETROL","transmission":"AUTOMATIC","driveType":"RWD","condition":"USED","color":"BLUE"}},{"id":"60000000-0000-4000-8000-000000000003","title":"BMW 3 Series — Utrecht","price":{"amountMinor":"2500000","currency":"EUR"},"publishedAt":"2026-01-02T00:00:00.000000Z","cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Utrecht","region":null,"countryCode":"NL","publicPoint":null,"distanceMeters":34000},"type":"VEHICLE","vehicle":{"make":{"id":"10000000-0000-4000-8000-000000000001","name":"BMW"},"model":{"id":"20000000-0000-4000-8000-000000000001","name":"3 Series"},"generation":null,"year":2022,"mileageKm":20000,"bodyType":"SEDAN","fuelType":"PETROL","transmission":"AUTOMATIC","driveType":"RWD","condition":"USED","color":"BLUE"}},{"id":"60000000-0000-4000-8000-000000000002","title":"BMW 3 Series — Rotterdam","price":{"amountMinor":"2500000","currency":"EUR"},"publishedAt":"2026-01-02T00:00:00.000000Z","cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Rotterdam","region":null,"countryCode":"NL","publicPoint":{"latitude":51.92,"longitude":4.48},"distanceMeters":57000},"type":"VEHICLE","vehicle":{"make":{"id":"10000000-0000-4000-8000-000000000001","name":"BMW"},"model":{"id":"20000000-0000-4000-8000-000000000001","name":"3 Series"},"generation":{"id":"30000000-0000-4000-8000-000000000001","name":"G20"},"year":2022,"mileageKm":10000,"bodyType":"SEDAN","fuelType":"PETROL","transmission":"AUTOMATIC","driveType":"RWD","condition":"USED","color":"BLUE"}}],"page":{"hasNextPage":false,"nextCursor":null}},"map":{"features":[{"kind":"LISTING","listingId":"60000000-0000-4000-8000-000000000001","type":"VEHICLE","title":"BMW 3 Series — Amsterdam","publicPoint":{"latitude":52.37,"longitude":4.9},"price":{"amountMinor":"2500000","currency":"EUR"},"cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Amsterdam","region":null,"countryCode":"NL","distanceMeters":0},"vehicle":{"make":"BMW","model":"3 Series","year":2022,"mileageKm":0}},{"kind":"LISTING","listingId":"60000000-0000-4000-8000-000000000002","type":"VEHICLE","title":"BMW 3 Series — Rotterdam","publicPoint":{"latitude":51.92,"longitude":4.48},"price":{"amountMinor":"2500000","currency":"EUR"},"cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Rotterdam","region":null,"countryCode":"NL","distanceMeters":57000},"vehicle":{"make":"BMW","model":"3 Series","year":2022,"mileageKm":10000}}],"truncated":false,"limit":500}},{"km":10,"params":{"type":"VEHICLE","lat":"52.3676","lng":"4.9041","sort":"distance","radiusMeters":"10000"},"page":{"items":[{"id":"60000000-0000-4000-8000-000000000001","title":"BMW 3 Series — Amsterdam","price":{"amountMinor":"2500000","currency":"EUR"},"publishedAt":"2026-01-02T00:00:00.000000Z","cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Amsterdam","region":null,"countryCode":"NL","publicPoint":{"latitude":52.37,"longitude":4.9},"distanceMeters":0},"type":"VEHICLE","vehicle":{"make":{"id":"10000000-0000-4000-8000-000000000001","name":"BMW"},"model":{"id":"20000000-0000-4000-8000-000000000001","name":"3 Series"},"generation":{"id":"30000000-0000-4000-8000-000000000001","name":"G20"},"year":2022,"mileageKm":0,"bodyType":"SEDAN","fuelType":"PETROL","transmission":"AUTOMATIC","driveType":"RWD","condition":"USED","color":"BLUE"}}],"page":{"hasNextPage":false,"nextCursor":null}},"map":{"features":[{"kind":"LISTING","listingId":"60000000-0000-4000-8000-000000000001","type":"VEHICLE","title":"BMW 3 Series — Amsterdam","publicPoint":{"latitude":52.37,"longitude":4.9},"price":{"amountMinor":"2500000","currency":"EUR"},"cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Amsterdam","region":null,"countryCode":"NL","distanceMeters":0},"vehicle":{"make":"BMW","model":"3 Series","year":2022,"mileageKm":0}}],"truncated":false,"limit":500}},{"km":30,"params":{"type":"VEHICLE","lat":"52.3676","lng":"4.9041","sort":"distance","radiusMeters":"30000"},"page":{"items":[{"id":"60000000-0000-4000-8000-000000000001","title":"BMW 3 Series — Amsterdam","price":{"amountMinor":"2500000","currency":"EUR"},"publishedAt":"2026-01-02T00:00:00.000000Z","cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Amsterdam","region":null,"countryCode":"NL","publicPoint":{"latitude":52.37,"longitude":4.9},"distanceMeters":0},"type":"VEHICLE","vehicle":{"make":{"id":"10000000-0000-4000-8000-000000000001","name":"BMW"},"model":{"id":"20000000-0000-4000-8000-000000000001","name":"3 Series"},"generation":{"id":"30000000-0000-4000-8000-000000000001","name":"G20"},"year":2022,"mileageKm":0,"bodyType":"SEDAN","fuelType":"PETROL","transmission":"AUTOMATIC","driveType":"RWD","condition":"USED","color":"BLUE"}}],"page":{"hasNextPage":false,"nextCursor":null}},"map":{"features":[{"kind":"LISTING","listingId":"60000000-0000-4000-8000-000000000001","type":"VEHICLE","title":"BMW 3 Series — Amsterdam","publicPoint":{"latitude":52.37,"longitude":4.9},"price":{"amountMinor":"2500000","currency":"EUR"},"cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Amsterdam","region":null,"countryCode":"NL","distanceMeters":0},"vehicle":{"make":"BMW","model":"3 Series","year":2022,"mileageKm":0}}],"truncated":false,"limit":500}},{"km":40,"params":{"type":"VEHICLE","lat":"52.3676","lng":"4.9041","sort":"distance","radiusMeters":"40000"},"page":{"items":[{"id":"60000000-0000-4000-8000-000000000001","title":"BMW 3 Series — Amsterdam","price":{"amountMinor":"2500000","currency":"EUR"},"publishedAt":"2026-01-02T00:00:00.000000Z","cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Amsterdam","region":null,"countryCode":"NL","publicPoint":{"latitude":52.37,"longitude":4.9},"distanceMeters":0},"type":"VEHICLE","vehicle":{"make":{"id":"10000000-0000-4000-8000-000000000001","name":"BMW"},"model":{"id":"20000000-0000-4000-8000-000000000001","name":"3 Series"},"generation":{"id":"30000000-0000-4000-8000-000000000001","name":"G20"},"year":2022,"mileageKm":0,"bodyType":"SEDAN","fuelType":"PETROL","transmission":"AUTOMATIC","driveType":"RWD","condition":"USED","color":"BLUE"}},{"id":"60000000-0000-4000-8000-000000000003","title":"BMW 3 Series — Utrecht","price":{"amountMinor":"2500000","currency":"EUR"},"publishedAt":"2026-01-02T00:00:00.000000Z","cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Utrecht","region":null,"countryCode":"NL","publicPoint":null,"distanceMeters":34000},"type":"VEHICLE","vehicle":{"make":{"id":"10000000-0000-4000-8000-000000000001","name":"BMW"},"model":{"id":"20000000-0000-4000-8000-000000000001","name":"3 Series"},"generation":null,"year":2022,"mileageKm":20000,"bodyType":"SEDAN","fuelType":"PETROL","transmission":"AUTOMATIC","driveType":"RWD","condition":"USED","color":"BLUE"}}],"page":{"hasNextPage":false,"nextCursor":null}},"map":{"features":[{"kind":"LISTING","listingId":"60000000-0000-4000-8000-000000000001","type":"VEHICLE","title":"BMW 3 Series — Amsterdam","publicPoint":{"latitude":52.37,"longitude":4.9},"price":{"amountMinor":"2500000","currency":"EUR"},"cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Amsterdam","region":null,"countryCode":"NL","distanceMeters":0},"vehicle":{"make":"BMW","model":"3 Series","year":2022,"mileageKm":0}}],"truncated":false,"limit":500}},{"km":80,"params":{"type":"VEHICLE","lat":"52.3676","lng":"4.9041","sort":"distance","radiusMeters":"80000"},"page":{"items":[{"id":"60000000-0000-4000-8000-000000000001","title":"BMW 3 Series — Amsterdam","price":{"amountMinor":"2500000","currency":"EUR"},"publishedAt":"2026-01-02T00:00:00.000000Z","cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Amsterdam","region":null,"countryCode":"NL","publicPoint":{"latitude":52.37,"longitude":4.9},"distanceMeters":0},"type":"VEHICLE","vehicle":{"make":{"id":"10000000-0000-4000-8000-000000000001","name":"BMW"},"model":{"id":"20000000-0000-4000-8000-000000000001","name":"3 Series"},"generation":{"id":"30000000-0000-4000-8000-000000000001","name":"G20"},"year":2022,"mileageKm":0,"bodyType":"SEDAN","fuelType":"PETROL","transmission":"AUTOMATIC","driveType":"RWD","condition":"USED","color":"BLUE"}},{"id":"60000000-0000-4000-8000-000000000003","title":"BMW 3 Series — Utrecht","price":{"amountMinor":"2500000","currency":"EUR"},"publishedAt":"2026-01-02T00:00:00.000000Z","cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Utrecht","region":null,"countryCode":"NL","publicPoint":null,"distanceMeters":34000},"type":"VEHICLE","vehicle":{"make":{"id":"10000000-0000-4000-8000-000000000001","name":"BMW"},"model":{"id":"20000000-0000-4000-8000-000000000001","name":"3 Series"},"generation":null,"year":2022,"mileageKm":20000,"bodyType":"SEDAN","fuelType":"PETROL","transmission":"AUTOMATIC","driveType":"RWD","condition":"USED","color":"BLUE"}},{"id":"60000000-0000-4000-8000-000000000002","title":"BMW 3 Series — Rotterdam","price":{"amountMinor":"2500000","currency":"EUR"},"publishedAt":"2026-01-02T00:00:00.000000Z","cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Rotterdam","region":null,"countryCode":"NL","publicPoint":{"latitude":51.92,"longitude":4.48},"distanceMeters":57000},"type":"VEHICLE","vehicle":{"make":{"id":"10000000-0000-4000-8000-000000000001","name":"BMW"},"model":{"id":"20000000-0000-4000-8000-000000000001","name":"3 Series"},"generation":{"id":"30000000-0000-4000-8000-000000000001","name":"G20"},"year":2022,"mileageKm":10000,"bodyType":"SEDAN","fuelType":"PETROL","transmission":"AUTOMATIC","driveType":"RWD","condition":"USED","color":"BLUE"}}],"page":{"hasNextPage":false,"nextCursor":null}},"map":{"features":[{"kind":"LISTING","listingId":"60000000-0000-4000-8000-000000000001","type":"VEHICLE","title":"BMW 3 Series — Amsterdam","publicPoint":{"latitude":52.37,"longitude":4.9},"price":{"amountMinor":"2500000","currency":"EUR"},"cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Amsterdam","region":null,"countryCode":"NL","distanceMeters":0},"vehicle":{"make":"BMW","model":"3 Series","year":2022,"mileageKm":0}},{"kind":"LISTING","listingId":"60000000-0000-4000-8000-000000000002","type":"VEHICLE","title":"BMW 3 Series — Rotterdam","publicPoint":{"latitude":51.92,"longitude":4.48},"price":{"amountMinor":"2500000","currency":"EUR"},"cover":{"url":"http://127.0.0.1:3280/course-car.svg","width":60,"height":40},"location":{"city":"Rotterdam","region":null,"countryCode":"NL","distanceMeters":57000},"vehicle":{"make":"BMW","model":"3 Series","year":2022,"mileageKm":10000}}],"truncated":false,"limit":500}}]
+  </script>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const samples = JSON.parse(el('data').textContent);
+    function show(index) {
+      const { params, page, map } = samples[index];
+      [...el('buttons').querySelectorAll('button')].forEach((btn, i) =>
+        btn.setAttribute('aria-pressed', String(i === index)),
+      );
+      el('count').textContent =
+        'В списке ' +
+        page.items.length +
+        ' из 3. На карте ' +
+        map.features.length +
+        ' из ' +
+        page.items.length +
+        '.';
+      el('results').replaceChildren();
+      for (const item of page.items) {
+        const tr = el('results').insertRow();
+        tr.insertCell().textContent = item.location.city;
+        tr.insertCell().textContent = item.location.distanceMeters
+          ? item.location.distanceMeters / 1000 + ' км'
+          : '< 1 км';
+        const display = map.features.some(
+          (marker) => marker.listingId === item.id,
+        );
+        const cell = tr.insertCell();
+        cell.className = display ? 'yes' : 'no';
+        cell.textContent = display ? 'Есть' : 'Нет публичной точки';
+      }
+      el('note').textContent =
+        page.items.length > map.features.length
+          ? 'Автомобиль из Утрехта подходит по расстоянию. Продавец не указал публичную точку, поэтому координаты скрыты и метки нет.'
+          : 'Внутри этого радиуса у каждого найденного автомобиля есть публичная точка. Расстояния округлены.';
+      const query = new URLSearchParams(params);
+      el('raw').textContent =
+        'GET /api/v1/listings?' +
+        query +
+        '\n' +
+        JSON.stringify(page, null, 2) +
+        '\n\nGET /api/v1/search/listings/map?' +
+        query +
+        '&viewport=4,51,6,53&zoom=12\n' +
+        JSON.stringify(map, null, 2);
+    }
+    samples.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = s.km ? s.km + ' км' : 'Без ограничения';
+      b.onclick = () => show(i);
+      el('buttons').append(b);
+    });
+    show(3);
+  </script>
+</html>

@@ -7,6 +7,23 @@ import { useAuth } from '../auth/auth-provider';
 import { WorkspaceApi } from './workspace-api';
 import type { ReportDetail, ReportSummary } from './workspace-types';
 
+const labels: Record<string, string> = {
+  LISTING: 'Объявление',
+  USER: 'Пользователь',
+  MESSAGE: 'Сообщение',
+  OPEN: 'Открыта',
+  IN_REVIEW: 'На рассмотрении',
+  RESOLVED: 'Рассмотрена',
+  DISMISSED: 'Отклонена',
+  SCAM: 'Мошенничество',
+  SPAM: 'Спам',
+  PROHIBITED_CONTENT: 'Запрещённое содержание',
+  MISLEADING_INFORMATION: 'Недостоверные сведения',
+  HARASSMENT: 'Оскорбления',
+  DUPLICATE: 'Дубликат',
+  WRONG_CATEGORY: 'Неверная категория',
+  OTHER: 'Другое',
+};
 export function ReportQueueScreen() {
   const { client } = useAuth();
   const api = useMemo(() => new WorkspaceApi(client), [client]);
@@ -34,6 +51,7 @@ export function ReportQueueScreen() {
           },
           controller.signal,
         );
+        if (controller.signal.aborted) return;
         setItems((current) =>
           append ? [...current, ...page.items] : page.items,
         );
@@ -74,6 +92,7 @@ export function ReportQueueScreen() {
 
   return (
     <main id="main" className="workspace-page">
+      <Link href="/moderation">← Кабинет модератора</Link>
       <h1>Жалобы</h1>
       <div className="workspace-filters">
         <label>
@@ -81,14 +100,16 @@ export function ReportQueueScreen() {
           <select
             value={status}
             onChange={(event) => {
+              setItems([]);
+              setCursor(null);
               setLoading(true);
               setStatus(event.target.value);
             }}
           >
-            <option>OPEN</option>
-            <option>IN_REVIEW</option>
-            <option>RESOLVED</option>
-            <option>DISMISSED</option>
+            <option value="OPEN">Открыта</option>
+            <option value="IN_REVIEW">На рассмотрении</option>
+            <option value="RESOLVED">Рассмотрена</option>
+            <option value="DISMISSED">Отклонена</option>
           </select>
         </label>
         <label>
@@ -96,14 +117,16 @@ export function ReportQueueScreen() {
           <select
             value={targetType}
             onChange={(event) => {
+              setItems([]);
+              setCursor(null);
               setLoading(true);
               setTargetType(event.target.value);
             }}
           >
             <option value="">Все</option>
-            <option>LISTING</option>
-            <option>USER</option>
-            <option>MESSAGE</option>
+            <option value="LISTING">Объявление</option>
+            <option value="USER">Пользователь</option>
+            <option value="MESSAGE">Сообщение</option>
           </select>
         </label>
         <button type="button" onClick={() => void load(false)}>
@@ -112,7 +135,7 @@ export function ReportQueueScreen() {
       </div>
       {error ? <p role="alert">{error}</p> : null}
       {loading && items.length === 0 ? <p role="status">Загрузка…</p> : null}
-      {!loading && items.length === 0 ? <p>Жалоб нет.</p> : null}
+      {!error && !loading && items.length === 0 ? <p>Жалоб нет.</p> : null}
       <div className="table-scroll">
         <table>
           <thead>
@@ -132,10 +155,10 @@ export function ReportQueueScreen() {
                     {new Date(item.createdAt).toLocaleString('ru-RU')}
                   </Link>
                 </td>
-                <td>{item.targetType}</td>
-                <td>{item.reason}</td>
+                <td>{labels[item.targetType] ?? item.targetType}</td>
+                <td>{labels[item.reason] ?? item.reason}</td>
                 <td>{item.reporter.displayName}</td>
-                <td>{item.status}</td>
+                <td>{labels[item.status] ?? item.status}</td>
               </tr>
             ))}
           </tbody>
@@ -247,12 +270,13 @@ export function ReportDetailScreen({ id }: { id: string }) {
           <div>
             <dt>Цель</dt>
             <dd>
-              {report.targetType} · {report.targetId}
+              {labels[report.targetType] ?? report.targetType} ·{' '}
+              {report.targetId}
             </dd>
           </div>
           <div>
             <dt>Причина</dt>
-            <dd>{report.reason}</dd>
+            <dd>{labels[report.reason] ?? report.reason}</dd>
           </div>
           <div>
             <dt>Описание</dt>
@@ -270,6 +294,14 @@ export function ReportDetailScreen({ id }: { id: string }) {
       </section>
       <section>
         <h2>Контекст цели</h2>
+        {report.targetType === 'LISTING' &&
+        typeof report.target?.title === 'string' ? (
+          <Link
+            href={'/moderation/listings/' + encodeURIComponent(report.targetId)}
+          >
+            Проверить объявление
+          </Link>
+        ) : null}
         <TargetSummary value={report.target} />
       </section>
       <section>
@@ -309,10 +341,15 @@ export function ReportDetailScreen({ id }: { id: string }) {
                 value={resolution}
                 onChange={(event) => setResolution(event.target.value)}
               >
-                <option>NO_ACTION</option>
-                <option>CONTENT_REMOVED</option>
-                <option>WARNING</option>
-                <option>OTHER</option>
+                <option value="NO_ACTION">Без действий</option>
+                {report.targetType === 'LISTING' &&
+                  report.target?.status === 'PUBLISHED' && (
+                    <option value="CONTENT_REMOVED">
+                      Снять объявление с публикации
+                    </option>
+                  )}
+                <option value="WARNING">Предупреждение</option>
+                <option value="OTHER">Другое</option>
               </select>
             </label>
           ) : null}

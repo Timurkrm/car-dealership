@@ -1,11 +1,40 @@
-import type { Metadata } from 'next';
-import { PartDetailScreen } from '../../../features/parts/part-detail-screen';
-export const metadata: Metadata = { title: 'Запчасть — Marketplace' };
+import { notFound } from 'next/navigation';
+import { loadPublicDetail } from '../../../features/detail/public-detail.server';
+import {
+  detailMetadata,
+  sellerMarker,
+} from '../../../features/detail/detail-model';
+import { DetailUnavailable } from '../../../features/detail/detail-state';
+import { PartDetail } from '../../../features/detail/part-detail';
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const result = await loadPublicDetail('PART', id);
+  return result.status === 'ready'
+    ? detailMetadata(result.listing)
+    : {
+        title: 'Объявление недоступно — Automotive Marketplace',
+        robots: { index: false },
+      };
+}
 export default async function Page({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <PartDetailScreen id={id} />;
+  const result = await loadPublicDetail('PART', id);
+  if (result.status === 'not-found') notFound();
+  if (result.status !== 'ready') return <DetailUnavailable />;
+  const { listing } = result;
+  if (listing.type !== 'PART') notFound();
+  return (
+    <PartDetail
+      listing={listing}
+      sellerIdentity={await sellerMarker(listing.id, listing.seller.id)}
+    />
+  );
 }

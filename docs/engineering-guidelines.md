@@ -1,4 +1,4 @@
-# AGENTS.md
+# Engineering guidelines
 
 ## 1. Purpose
 
@@ -1198,9 +1198,7 @@ This is especially important for:
 Prefer discriminated unions:
 
 ```ts
-type PublicListing =
-  | PublicVehicleListing
-  | PublicPartListing;
+type PublicListing = PublicVehicleListing | PublicPartListing;
 ```
 
 Do not create one giant nullable DTO containing every possible category field.
@@ -2155,7 +2153,7 @@ Do not duplicate every literal:
 - spacing value;
 - type size;
 
-inside `AGENTS.md`.
+in these guidelines.
 
 When visual tokens change, update the design-system documentation.
 

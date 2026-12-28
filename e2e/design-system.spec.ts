@@ -157,6 +157,7 @@ test('form loading, keyboard focus, long labels, errors and reduced motion @chro
   await expect(input).toBeEnabled();
   await input.focus();
   await expect(input).toHaveCSS('outline-style', 'solid');
+  await input.fill('UI design-system pending profile');
   const submit = page.getByRole('button', { name: 'Сохранить', exact: true });
   const original = await submit.boundingBox();
   expect(original).not.toBeNull();

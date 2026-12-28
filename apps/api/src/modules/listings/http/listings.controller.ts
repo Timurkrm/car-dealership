@@ -31,7 +31,7 @@ import {
 } from './part-listing.dto';
 import type { MarketplaceOwner } from './part-listing.dto';
 import { OwnerListingSummary } from './listing.dto';
-import { AuthenticationGuard, CurrentPrincipal } from '../../auth';
+import { AuthenticationGuard, CurrentPrincipal, SellerGuard } from '../../auth';
 import type { AuthenticatedPrincipal } from '../../auth';
 import { ApiErrorResponse } from '../../../platform/http/api-error';
 import {
@@ -167,7 +167,7 @@ export class PublicListingsController {
     return this.queries.publicDetail(id);
   }
   @Post()
-  @UseGuards(AuthenticationGuard, RequestRateGuard)
+  @UseGuards(AuthenticationGuard, SellerGuard, RequestRateGuard)
   @RequestRate('listingCreate')
   @ApiBearerAuth()
   @ApiCreatedResponse({
@@ -176,7 +176,11 @@ export class PublicListingsController {
     headers: { ETag: { schema: { type: 'string', example: '"1"' } } },
   })
   @ApiResponse({ status: 401, type: ApiErrorResponse })
-  @ApiResponse({ status: 403, type: ApiErrorResponse })
+  @ApiResponse({
+    status: 403,
+    type: ApiErrorResponse,
+    description: 'SELLER_ACCESS_FORBIDDEN for moderator accounts.',
+  })
   @ApiBody({
     type: CreateListingInput,
     examples: {
@@ -222,10 +226,14 @@ export class PublicListingsController {
 )
 @ApiTags('Listings / Marketplace')
 @ApiBearerAuth()
-@UseGuards(AuthenticationGuard, RequestRateGuard)
+@UseGuards(AuthenticationGuard, SellerGuard, RequestRateGuard)
 @ApiResponse({ status: 400, type: ApiErrorResponse })
 @ApiResponse({ status: 401, type: ApiErrorResponse })
-@ApiResponse({ status: 403, type: ApiErrorResponse })
+@ApiResponse({
+  status: 403,
+  type: ApiErrorResponse,
+  description: 'SELLER_ACCESS_FORBIDDEN for moderator accounts.',
+})
 @ApiResponse({ status: 404, type: ApiErrorResponse })
 @ApiResponse({ status: 429, type: ApiErrorResponse })
 @ApiResponse({ status: 503, type: ApiErrorResponse })

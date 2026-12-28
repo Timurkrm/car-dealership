@@ -20,9 +20,11 @@ interface LocalUpload {
 export function MediaEditor({
   listingId,
   editable,
+  onDataChange,
 }: {
   listingId: string;
   editable: boolean;
+  onDataChange?: (data: MediaList | null) => void;
 }) {
   const { client } = useAuth(),
     api = useMemo(() => new MediaClient(client), [client]);
@@ -67,6 +69,9 @@ export function MediaEditor({
       for (const controller of active) controller.abort();
     };
   }, []);
+  useEffect(() => {
+    onDataChange?.(data);
+  }, [data, onDataChange]);
   async function select(files: File[]) {
     if (!data || !editable || selecting.current || !files.length) return;
     const validation = validateFiles(files, data.items.length, data.limits);
@@ -163,7 +168,7 @@ export function MediaEditor({
       (row) => row.status === 'UPLOADING' || row.status === 'QUEUED',
     );
   return (
-    <section aria-labelledby="media-heading">
+    <section className="seller-section" aria-labelledby="media-heading">
       <h2 id="media-heading">Фотографии</h2>
       <ListingError error={error} />
       {message && <p role="status">{message}</p>}

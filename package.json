@@ -10,6 +10,9 @@
     "npm": ">=11 <12"
   },
   "scripts": {
+    "course:check": "npm run course:compile && node coursework/demo/experiment.mjs",
+    "course:compile": "tsc -p apps/api/tsconfig.test.json",
+    "course:demo": "npm run course:compile && node scripts/sync-maplibre-worker.mjs && node coursework/demo/experiment.mjs --serve",
     "dev": "concurrently --kill-others --raw \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "npm run dev --workspace @marketplace/api",
     "dev:web": "npm run dev --workspace @marketplace/web",

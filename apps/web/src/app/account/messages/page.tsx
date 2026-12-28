@@ -1,13 +1,13 @@
-import { EngagementBoundary } from '../../../features/engagement/engagement-boundary';
+import { AccountShell } from '../../../features/account/account-shell';
 import { MessagesScreen } from '../../../features/messaging/messages-screen';
-export const metadata = { title: 'Сообщения — Marketplace' };
+export const metadata = { title: 'Сообщения — Automotive Marketplace' };
 export default function Page() {
   return (
-    <main id="main" className="workspace-page">
-      <h1>Сообщения</h1>
-      <EngagementBoundary>
-        <MessagesScreen />
-      </EngagementBoundary>
-    </main>
+    <AccountShell
+      title="Сообщения"
+      description="Ваши переписки по автомобилям и запчастям."
+    >
+      <MessagesScreen />
+    </AccountShell>
   );
 }

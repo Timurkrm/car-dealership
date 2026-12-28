@@ -22,17 +22,21 @@ import type {
   ReportQueueQuery,
   ResolveReportInput,
 } from '../http/moderation.dto';
-import { assertModerator } from './moderation-auth';
+import { assertIndependentReviewer, assertModerator } from './moderation-auth';
 import { ListingModerationService } from './listing-moderation.service';
 
 interface ReportPosition {
   createdAt: string;
   id: string;
 }
-function reportFingerprint(query: ReportQueueQuery): string {
+function reportFingerprint(
+  query: ReportQueueQuery,
+  reviewerId: string,
+): string {
   return createHash('sha256')
     .update(
       JSON.stringify({
+        reviewerId,
         status: query.status,
         targetType: query.targetType ?? null,
         reason: query.reason ?? null,
@@ -134,14 +138,19 @@ export class ReportModerationService {
 
   async queue(principal: AuthenticatedPrincipal, query: ReportQueueQuery) {
     assertModerator(principal);
-    const hash = reportFingerprint(query);
+    const hash = reportFingerprint(query, principal.userId);
+    const own = this.listings.ownedListingIds(principal.userId);
     const decoded = this.decode(query.cursor, hash);
     if (decoded !== null && !reportPosition(decoded))
       throw new ApiException(400, 'REPORT_INVALID_CURSOR', 'Invalid cursor');
     const builder = this.database.source
       .getRepository(Report)
       .createQueryBuilder('report')
-      .where('report.status = :status', { status: query.status });
+      .where('report.status = :status', { status: query.status })
+      .andWhere(
+        `(report.listingId IS NULL OR report.listingId NOT IN (${own.sql}))`,
+        own.parameters,
+      );
     if (query.targetType)
       builder.andWhere('report.targetType = :targetType', {
         targetType: query.targetType,
@@ -213,7 +222,11 @@ export class ReportModerationService {
       const reporter = (
         await this.users.summaries([report.reporterId], manager)
       )[0];
-      const target = await this.targetSnapshot(report, manager);
+      const target = await this.targetSnapshot(
+        report,
+        manager,
+        principal.userId,
+      );
       if (report.targetType === 'MESSAGE')
         await this.audit.append(
           {
@@ -274,6 +287,10 @@ export class ReportModerationService {
           .getOne();
         if (!report)
           throw new ApiException(404, 'REPORT_NOT_FOUND', 'Report not found');
+        if (report.listingId) {
+          const listing = await this.listings.target(report.listingId, manager);
+          assertIndependentReviewer(principal.userId, listing.sellerId);
+        }
         if (report.status === 'RESOLVED' || report.status === 'DISMISSED')
           throw new ApiException(
             409,
@@ -401,11 +418,16 @@ export class ReportModerationService {
     return row;
   }
 
-  private async targetSnapshot(report: Report, manager: EntityManager) {
+  private async targetSnapshot(
+    report: Report,
+    manager: EntityManager,
+    reviewerId: string,
+  ) {
     if (report.targetType === 'LISTING' && report.listingId) {
       const row = await this.listings
         .target(report.listingId, manager)
         .catch(() => null);
+      if (row) assertIndependentReviewer(reviewerId, row.sellerId);
       return row
         ? {
             id: row.id,

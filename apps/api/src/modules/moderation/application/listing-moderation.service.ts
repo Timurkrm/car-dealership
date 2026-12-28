@@ -1,3 +1,4 @@
+import { AiReviews } from './ai-reviews';
 import { createHash, randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
@@ -21,7 +22,7 @@ import type {
   RejectListingInput,
   RemoveListingInput,
 } from '../http/moderation.dto';
-import { assertModerator } from './moderation-auth';
+import { assertIndependentReviewer, assertModerator } from './moderation-auth';
 
 function fingerprint(value: object): string {
   return createHash('sha256').update(JSON.stringify(value)).digest('base64url');
@@ -42,6 +43,7 @@ function validPosition(value: unknown): value is ModerationQueuePosition {
 @Injectable()
 export class ListingModerationService {
   constructor(
+    @Inject(AiReviews) private readonly reviews: AiReviews,
     @Inject(ListingModerationRecords)
     private readonly listings: ListingModerationRecords,
     @Inject(UserAdministrationRecords)
@@ -65,6 +67,7 @@ export class ListingModerationService {
     const canonical = {
       type: query.type ?? null,
       sellerId: query.sellerId ?? null,
+      reviewerId: principal.userId,
       listingId: query.listingId ?? null,
       submittedFrom: query.submittedFrom ?? null,
       submittedTo: query.submittedTo ?? null,
@@ -89,7 +92,7 @@ export class ListingModerationService {
       );
     const result = await this.listings.list(
       {
-        ...canonical,
+        excludeSellerId: principal.userId,
         type: query.type,
         sellerId: query.sellerId,
         listingId: query.listingId,
@@ -109,7 +112,7 @@ export class ListingModerationService {
       ? result.cursorSubmittedById.get(last.id)
       : undefined;
     return {
-      items: result.items,
+      items: await this.reviews.attach(result.items),
       page: {
         hasNextPage,
         nextCursor:
@@ -133,6 +136,7 @@ export class ListingModerationService {
           'Listing not found',
         );
       });
+      assertIndependentReviewer(principal.userId, target.sellerId);
       // A transaction-scoped EntityManager owns one PostgreSQL client; keep its
       // statements sequential instead of issuing concurrent queries on it.
       const listing = await this.listings.detail(id, manager);
@@ -141,6 +145,10 @@ export class ListingModerationService {
       const seller = sellers[0];
       return {
         ...listing,
+        aiReview:
+          listing.status === 'PENDING_MODERATION'
+            ? await this.reviews.current(id, listing.version, manager)
+            : null,
         seller: seller
           ? {
               id: seller.id,
@@ -166,6 +174,7 @@ export class ListingModerationService {
     assertModerator(principal);
     const notificationId = await this.listings.transaction(async (manager) => {
       const listing = await this.checkedPending(id, expectedVersion, manager);
+      assertIndependentReviewer(principal.userId, listing.sellerId);
       const nextStatus = nextModerationListingStatus(listing.status, 'approve');
       const seller = await this.users.lock(listing.sellerId, manager);
       if (!seller || seller.status !== 'ACTIVE')
@@ -242,6 +251,7 @@ export class ListingModerationService {
     assertModerator(principal);
     const notificationId = await this.listings.transaction(async (manager) => {
       const listing = await this.checkedPending(id, expectedVersion, manager);
+      assertIndependentReviewer(principal.userId, listing.sellerId);
       const nextStatus = nextModerationListingStatus(listing.status, 'reject');
       const version = await this.listings.transition(
         listing,
@@ -317,6 +327,7 @@ export class ListingModerationService {
       );
     });
     if (listing.version !== expectedVersion) throw versionConflict();
+    assertIndependentReviewer(principal.userId, listing.sellerId);
     const nextStatus = nextModerationListingStatus(listing.status, 'remove');
     const version = await this.listings.transition(
       listing,

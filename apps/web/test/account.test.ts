@@ -7,6 +7,8 @@ import {
   parseProfile,
   parseSessions,
 } from '../src/features/account/account-client';
+import { notificationPresentation } from '../src/features/engagement/notification-presentation';
+import type { NotificationItem } from '../src/features/engagement/engagement-client';
 
 const json = (value: unknown, status = 200) =>
   new Response(JSON.stringify(value), {
@@ -105,4 +107,35 @@ test('preference update sends only mutable typed switches', async () => {
     'moderationEmail',
     'savedSearchesEmail',
   ]);
+});
+
+test('notification presenter uses safe typed destinations and hides unknown payload links', () => {
+  const base: NotificationItem = {
+    id: '10000000-0000-4000-8000-000000000001',
+    type: 'MODERATION_RESULT',
+    createdAt: '2026-10-10T10:00:00.000Z',
+    readAt: null,
+    content: { status: 'REJECTED', message: 'Уточните описание' },
+    target: {
+      kind: 'LISTING',
+      id: '20000000-0000-4000-8000-000000000001',
+    },
+  };
+  assert.equal(
+    notificationPresentation(base).href,
+    '/account/listings/20000000-0000-4000-8000-000000000001',
+  );
+  assert.equal(notificationPresentation(base).description, 'Уточните описание');
+  assert.equal(
+    notificationPresentation({
+      ...base,
+      type: 'FAVORITE_LISTING_STATUS_CHANGED',
+      content: { listingType: 'PART', status: 'UNAVAILABLE' },
+    }).href,
+    null,
+  );
+  assert.equal(
+    notificationPresentation({ ...base, type: 'FUTURE_TYPE' }).href,
+    null,
+  );
 });

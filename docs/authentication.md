@@ -287,10 +287,11 @@ Exported `AuthenticationGuard`, `RolesGuard`, `CurrentPrincipal` and
 `RequireRoles` form the public module API. Use authentication before roles.
 `RequireRoles` uses any-of semantics over current persisted assignments; absent
 requirements allow any authenticated identity. USER+MODERATOR and USER+ADMIN
-work; ADMIN is not implicitly MODERATOR. Test-only role routes demonstrate
-enforcement and are excluded from the production build. No self-elevation,
-role-modification endpoint or admin panel exists. Resource ownership is separate
-from roles and must be implemented by each future resource module.
+work. Moderation routes explicitly accept either privileged role. Seller endpoints
+apply `SellerGuard` after authentication. They require USER and exclude MODERATOR,
+including combined roles. Ownership checks still apply to eligible sellers.
+See [moderation and administration](moderation-and-admin.md) for role management,
+reviewer independence and the dashboard.
 
 ## Account statuses
 

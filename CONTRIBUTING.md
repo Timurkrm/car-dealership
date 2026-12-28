@@ -18,7 +18,8 @@ runtime artifacts.
 
 ## Engineering rules
 
-- Preserve the modular-monolith boundaries described in `AGENTS.md` and
+- Preserve the modular-monolith boundaries described in the
+  [engineering guidelines](docs/engineering-guidelines.md) and
   [Architecture](docs/architecture.md); import another module through its
   `index.ts` contract.
 - Keep TypeScript strict, validate every external input, use parameterized SQL,

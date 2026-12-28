@@ -1,0 +1,14 @@
+digraph G { graph[pad=0.15,nodesep=0.3,ranksep=0.44,bgcolor="white",fontname="Arial"]; node[shape=box,style=filled,color="#416283",fontcolor="#102B4C",fillcolor="#F1F6FC",fontname="Arial",fontsize=17,margin="0.14,0.10"]; edge[fontname="Arial",fontsize=14,color="#36597b",fontcolor="#233d5b",arrowsize=0.72];
+
+node[shape=box,fontsize=15];
+u[label="users\nid PK\ldisplay_name\l"];l[label="listings\nid PK\lseller_id FK\ltype, status, version\lprice_minor, currency\l",fillcolor="#d9e8fc"];
+g[label="listing_locations\nlisting_id PK, FK\lpoint, public_point\lcity, country_code\l"];
+m[label="listing_media\nid PK, listing_id FK\lis_primary, status\l"];
+vl[label="vehicle_listings\nlisting_id PK, FK\lvehicle_id FK\l"];v[label="vehicles\nid PK, model_id FK\lgeneration_id FK\lyear, mileage_km\l"];
+p[label="part_listings\nlisting_id PK, FK\lpart_id FK\l"];
+mo[label="vehicle_models\nid PK, make_id FK\l"];ma[label="vehicle_makes\nid PK, name\l"];gen[label="vehicle_generations\nid PK, model_id FK\l"];
+u->l[label="1 к N"];l->m[label="1 к N"];l->g[label="1 к 0..1"];l->vl[label="1 к 0..1"];l->p[label="1 к 0..1"];
+vl->v[label="N к 1"];v->mo[label="N к 1"];v->gen[label="N к 0..1"];gen->mo[label="N к 1"];mo->ma[label="N к 1"];
+{rank=same;u;l;m} {rank=same;g;vl;p} {rank=same;v;gen} {rank=same;mo;ma}
+
+}

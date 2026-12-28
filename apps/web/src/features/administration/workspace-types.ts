@@ -5,7 +5,26 @@ export interface CursorPage {
   hasNextPage: boolean;
   nextCursor: string | null;
 }
+export type ReviewState = 'QUEUED' | 'RUNNING' | 'FAILED' | 'READY';
+export type ReviewRisk = 'LOW' | 'MEDIUM' | 'HIGH' | 'UNKNOWN';
+export interface LocalReview {
+  state: ReviewState;
+  updatedAt: string | null;
+  result: null | {
+    model: string;
+    risk: ReviewRisk;
+    explicitDeposit: boolean;
+    flags: ('advance' | 'paymentLink' | 'contradiction' | 'spam')[] | null;
+    truncated: boolean;
+    photos: {
+      id: string;
+      verdict: 'MATCH' | 'MISMATCH' | 'IRRELEVANT' | 'UNCLEAR' | 'UNAVAILABLE';
+    }[];
+    more: boolean;
+  };
+}
 export interface QueueListing {
+  aiReview?: { state: ReviewState; risk: ReviewRisk | null };
   id: string;
   type: ListingType;
   title: string;
@@ -28,6 +47,7 @@ export interface ModerationHistoryItem {
   createdAt: string;
 }
 export interface ModerationListingDetail {
+  aiReview?: LocalReview | null;
   id: string;
   type: ListingType;
   title: string;
@@ -114,8 +134,11 @@ export interface AuditPage {
   page: CursorPage;
 }
 
+export function isModerator(roles: readonly Role[]): boolean {
+  return roles.includes('MODERATOR');
+}
 export function canModerate(roles: readonly Role[]): boolean {
-  return roles.includes('MODERATOR') || roles.includes('ADMIN');
+  return isModerator(roles) || roles.includes('ADMIN');
 }
 export function canAdminister(roles: readonly Role[]): boolean {
   return roles.includes('ADMIN');

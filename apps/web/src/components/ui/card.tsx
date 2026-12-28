@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 
-type CardProps = { children: ReactNode; className?: string } & (
+type CardProps = {
+  children: ReactNode;
+  className?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+} & (
   | { variant: 'interactive'; href: string; 'aria-label'?: string }
   | { variant?: 'default' | 'selected'; href?: never; 'aria-label'?: string }
 );
@@ -18,12 +23,19 @@ export function Card({
         href={props.href}
         className={classes}
         aria-label={props['aria-label']}
+        aria-labelledby={props['aria-labelledby']}
+        aria-describedby={props['aria-describedby']}
       >
         {props.children}
       </Link>
     );
   return (
-    <div className={classes} aria-label={props['aria-label']}>
+    <div
+      className={classes}
+      aria-label={props['aria-label']}
+      aria-labelledby={props['aria-labelledby']}
+      aria-describedby={props['aria-describedby']}
+    >
       {variant === 'selected' && (
         <span className="visually-hidden">Выбрано. </span>
       )}

@@ -1,11 +1,12 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../auth/auth-provider';
 import { ListingApi } from './listing-api';
 import { SellerBoundary } from './seller-boundary';
 import { ListingForm } from './listing-form';
 import { ListingError } from './listing-feedback';
+import { SellerFormShell } from './seller-form-shell';
 
 function SellForm() {
   const { client } = useAuth();
@@ -13,6 +14,7 @@ function SellForm() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const creating = useRef(false);
   return (
     <>
       <ListingError error={error} />
@@ -21,6 +23,8 @@ function SellForm() {
         disabled={busy}
         onError={setError}
         onSave={async (body) => {
+          if (creating.current) return;
+          creating.current = true;
           setBusy(true);
           setError(null);
           try {
@@ -30,6 +34,7 @@ function SellForm() {
             setError(failure);
           } finally {
             setBusy(false);
+            creating.current = false;
           }
         }}
       />
@@ -38,15 +43,25 @@ function SellForm() {
 }
 export function SellScreen() {
   return (
-    <main id="main">
-      <h1>Продать автомобиль</h1>
-      <p>
-        Сохраните черновик, затем добавьте фотографии на странице управления
-        объявлением.
-      </p>
+    <SellerFormShell
+      title="Продать автомобиль"
+      description="Сохраните черновик, затем добавьте фотографии и отправьте объявление на проверку."
+      asideLabel="Этапы продажи"
+      aside={
+        <>
+          <h2>Как это работает</h2>
+          <ol>
+            <li>Заполните характеристики, цену и описание.</li>
+            <li>Сохраните черновик.</li>
+            <li>Добавьте готовое главное фото и отправьте на модерацию.</li>
+          </ol>
+          <p>Точные координаты и VIN остаются приватными.</p>
+        </>
+      }
+    >
       <SellerBoundary>
         <SellForm />
       </SellerBoundary>
-    </main>
+    </SellerFormShell>
   );
 }

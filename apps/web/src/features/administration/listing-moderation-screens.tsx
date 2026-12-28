@@ -6,6 +6,10 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AuthApiError } from '../auth/auth-client';
 import { useAuth } from '../auth/auth-provider';
+import { CURRENCIES, STATUS_LABELS } from '../listings/listing-types';
+import type { ListingStatus } from '../listings/listing-types';
+import { resultPrice } from '../results/result-format';
+import { ReviewPanel, ReviewBadge } from './review-panel';
 import { WorkspaceApi } from './workspace-api';
 import type { ModerationListingDetail, QueueListing } from './workspace-types';
 import { formatAge } from './workspace-types';
@@ -22,18 +26,17 @@ const REASONS = [
   'OTHER',
 ] as const;
 
-export function ModerationDashboard() {
-  return (
-    <main id="main" className="workspace-page">
-      <h1>Модерация</h1>
-      <p>Общая очередь Cars и Parts. Решения защищены версией объявления.</p>
-      <nav className="workspace-links" aria-label="Разделы модерации">
-        <Link href="/moderation/listings">Объявления на проверку</Link>
-        <Link href="/moderation/reports">Жалобы пользователей</Link>
-      </nav>
-    </main>
-  );
-}
+const reasonLabels: Record<(typeof REASONS)[number], string> = {
+  INCORRECT_INFORMATION: 'Неверные сведения',
+  PROHIBITED_CONTENT: 'Запрещённое содержание',
+  INVALID_PRICE: 'Некорректная цена',
+  INVALID_LOCATION: 'Неверное место',
+  INVALID_PHOTOS: 'Проблема с фотографиями',
+  DUPLICATE_LISTING: 'Дубликат',
+  WRONG_CATEGORY: 'Неверная категория',
+  INSUFFICIENT_INFORMATION: 'Недостаточно информации',
+  OTHER: 'Другое',
+};
 
 export function ModerationListingQueue() {
   const { client } = useAuth();
@@ -61,6 +64,7 @@ export function ModerationListingQueue() {
           },
           controller.signal,
         );
+        if (controller.signal.aborted) return;
         setItems((current) =>
           append ? [...current, ...page.items] : page.items,
         );
@@ -102,12 +106,18 @@ export function ModerationListingQueue() {
 
   return (
     <main id="main" className="workspace-page">
+      <Link href="/moderation">← Кабинет модератора</Link>
       <h1>Очередь объявлений</h1>
       <form
         className="workspace-filters"
         onSubmit={(event) => {
           event.preventDefault();
+          if (type === appliedType) {
+            void load();
+            return;
+          }
           setLoading(true);
+          setItems([]);
           setError('');
           setCursor(null);
           setAppliedType(type);
@@ -119,9 +129,9 @@ export function ModerationListingQueue() {
             value={type}
             onChange={(event) => setType(event.target.value)}
           >
-            <option value="">Cars и Parts</option>
-            <option value="VEHICLE">Car</option>
-            <option value="PART">Part</option>
+            <option value="">Все объявления</option>
+            <option value="VEHICLE">Автомобили</option>
+            <option value="PART">Запчасти</option>
           </select>
         </label>
         <button type="submit">Применить</button>
@@ -132,7 +142,10 @@ export function ModerationListingQueue() {
       {error ? <p role="alert">{error}</p> : null}
       {loading && items.length === 0 ? <p role="status">Загрузка…</p> : null}
       {!loading && items.length === 0 && !error ? (
-        <p>Очередь пуста.</p>
+        <p role="status">
+          Нет объявлений на проверке. Здесь появятся объявления, отправленные
+          продавцами.
+        </p>
       ) : (
         <ul className="workspace-card-list">
           {items.map((item) => (
@@ -148,13 +161,19 @@ export function ModerationListingQueue() {
               ) : null}
               <div>
                 <span className="type-badge">
-                  {item.type === 'VEHICLE' ? 'CAR' : 'PART'}
+                  {item.type === 'VEHICLE' ? 'Автомобиль' : 'Запчасть'}
                 </span>
                 <h2>
                   <Link href={`/moderation/listings/${item.id}`}>
                     {item.title}
                   </Link>
                 </h2>
+                {item.aiReview && (
+                  <ReviewBadge
+                    state={item.aiReview.state}
+                    risk={item.aiReview.risk}
+                  />
+                )}
                 <p>Продавец: {item.seller.displayName}</p>
                 <p>Ожидает: {formatAge(item.submittedAt)}</p>
                 <p>Версия: {item.version}</p>
@@ -295,6 +314,15 @@ export function ModerationListingDetailScreen({ id }: { id: string }) {
     <main id="main" className="workspace-page">
       <Link href="/moderation/listings">← К очереди</Link>
       <h1>{listing.title}</h1>
+      {listing.aiReview && listing.status === 'PENDING_MODERATION' && etag && (
+        <ReviewPanel
+          key={listing.id + '-' + listing.version}
+          api={api}
+          listing={listing}
+          initial={listing.aiReview}
+          etag={etag}
+        />
+      )}
       {notice ? (
         <p role="status" tabIndex={-1}>
           {notice}
@@ -305,10 +333,17 @@ export function ModerationListingDetailScreen({ id }: { id: string }) {
         <h2>Объявление</h2>
         <p>{listing.description}</p>
         <p>
-          {listing.price.amountMinor} {listing.price.currency}
+          Цена:{' '}
+          {CURRENCIES.some((code) => code === listing.price.currency)
+            ? resultPrice(listing.price.amountMinor, listing.price.currency)
+            : 'Неизвестная валюта'}
         </p>
         <p>
-          Статус: {listing.status}; версия: {listing.version}
+          Статус:{' '}
+          {Object.hasOwn(STATUS_LABELS, listing.status)
+            ? STATUS_LABELS[listing.status as ListingStatus]
+            : listing.status}{' '}
+          · Версия {listing.version}
         </p>
       </section>
       <section>
@@ -326,7 +361,7 @@ export function ModerationListingDetailScreen({ id }: { id: string }) {
         <h2>Медиа</h2>
         <ul className="media-gallery">
           {listing.media.map((image) => (
-            <li key={image.id}>
+            <li key={image.id} id={'photo-' + image.id}>
               {image.variants ? (
                 <img src={image.variants.medium.url} alt="Фото объявления" />
               ) : (
@@ -426,7 +461,9 @@ function DecisionFields(props: {
           }
         >
           {REASONS.map((reason) => (
-            <option key={reason}>{reason}</option>
+            <option value={reason} key={reason}>
+              {reasonLabels[reason]}
+            </option>
           ))}
         </select>
       </label>

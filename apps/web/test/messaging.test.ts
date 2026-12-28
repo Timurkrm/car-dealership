@@ -6,7 +6,11 @@ import {
   parseMessage,
 } from '../src/features/messaging/messaging-client';
 import { RealtimeClient } from '../src/features/realtime/realtime-provider';
-import { mergeMessages } from '../src/features/messaging/message-state';
+import {
+  mergeConversationPages,
+  mergeMessages,
+} from '../src/features/messaging/message-state';
+import type { ConversationItem } from '../src/features/messaging/messaging-client';
 import type { Socket } from 'socket.io-client';
 
 const ids = {
@@ -67,6 +71,7 @@ test('messaging client exposes the server-authoritative read-only state', async 
         kind: 'UNAVAILABLE',
         listingId: '70000000-0000-4000-8000-000000000001',
         title: 'Removed listing',
+        sellerEmail: 'private@example.test',
       },
       participants: [],
     });
@@ -74,6 +79,39 @@ test('messaging client exposes the server-authoritative read-only state', async 
   const detail = await new MessagingClient(auth).detail(ids.conversation);
   assert.equal(detail.canSend, false);
   assert.equal(detail.listing.kind, 'UNAVAILABLE');
+  assert.equal('sellerEmail' in detail.listing, false);
+});
+
+test('inbox normalizes the backend public card type and drops private extras', async () => {
+  const auth = new AuthClient(async (input) => {
+    if (String(input).endsWith('/auth/refresh'))
+      return json({ accessToken: 'token', expiresIn: 300 });
+    return json({
+      items: [
+        {
+          id: ids.conversation,
+          listing: {
+            type: 'VEHICLE',
+            listingId: ids.conversation,
+            title: 'Car',
+            exactPoint: [1, 2],
+          },
+          otherParticipant: { id: ids.sender, displayName: 'Seller' },
+          lastMessage: null,
+          unreadCount: 0,
+          activityAt: '2026-10-10T10:00:00.000Z',
+          canSend: true,
+        },
+      ],
+      page: { hasNextPage: false, nextCursor: null },
+    });
+  });
+  const page = await new MessagingClient(auth).conversations();
+  assert.deepEqual(page.items[0]?.listing, {
+    kind: 'VEHICLE',
+    listingId: ids.conversation,
+    title: 'Car',
+  });
 });
 
 test('realtime client uses browser origin, refreshes once and logout clears the socket', async () => {
@@ -105,6 +143,39 @@ test('realtime client uses browser origin, refreshes once and logout clears the 
   assert.equal(socket.disconnectCount, 1);
 });
 
+test('a late refresh cannot reopen a retired socket or disconnect a new account', async () => {
+  for (const failed of [false, true]) {
+    const old = new FakeSocket();
+    const current = new FakeSocket();
+    const sockets = [old, current];
+    let finish!: () => void;
+    const client = new RealtimeClient(
+      () =>
+        new Promise<string>((resolve, reject) => {
+          finish = () =>
+            failed ? reject(new Error('expired')) : resolve('old');
+        }),
+      () => sockets.shift() as unknown as Socket,
+      () => 'https://marketplace.example.test',
+    );
+    let messages = 0;
+    client.on('message:new', () => messages++);
+    await client.connect();
+    old.trigger('connect_error');
+    client.disconnect();
+    await client.connect();
+    finish();
+    await Promise.resolve();
+    old.trigger('message:new');
+    current.trigger('message:new');
+    assert.equal(messages, 1);
+    assert.equal(old.connectCount, 1);
+    assert.equal(current.disconnectCount, 0);
+    assert.equal(client.isConnected(), true);
+    client.disconnect();
+  }
+});
+
 test('optimistic and durable realtime copies merge by client id and remain ordered', () => {
   const optimistic = {
     ...message(),
@@ -124,6 +195,25 @@ test('optimistic and durable realtime copies merge by client id and remain order
     [earlier.id, durable.id],
   );
   assert.equal(merged[1]?.delivery, undefined);
+});
+
+test('inbox reconciliation preserves backend first-page order and loaded older rows without duplicates', () => {
+  const row = (id: string): ConversationItem => ({
+    id,
+    listing: { kind: 'VEHICLE', listingId: ids.conversation, title: 'Car' },
+    otherParticipant: { id: ids.sender, displayName: 'Seller' },
+    lastMessage: null,
+    unreadCount: 0,
+    activityAt: '2026-10-10T10:00:00.000Z',
+    canSend: true,
+  });
+  const a = row('10000000-0000-4000-8000-000000000011');
+  const b = row('10000000-0000-4000-8000-000000000012');
+  const c = row('10000000-0000-4000-8000-000000000013');
+  assert.deepEqual(
+    mergeConversationPages([b, a], [a, c]).map((item) => item.id),
+    [b.id, a.id, c.id],
+  );
 });
 
 class FakeSocket {

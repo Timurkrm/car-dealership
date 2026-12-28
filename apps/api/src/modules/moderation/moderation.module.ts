@@ -1,3 +1,6 @@
+import { AiReviews } from './application/ai-reviews';
+import { LocalVision } from './infrastructure/local-vision';
+import { MediaReadModule } from '../media';
 import { Module } from '@nestjs/common';
 import type { DynamicModule } from '@nestjs/common';
 import { PlatformModule } from '../../platform/platform.module';
@@ -25,6 +28,7 @@ export class ModerationModule {
       module: ModerationModule,
       imports: [
         PlatformModule,
+        MediaReadModule,
         AuthModule,
         AuditModule,
         MessagingModule,
@@ -40,6 +44,8 @@ export class ModerationModule {
         SellerModerationResultController,
       ],
       providers: [
+        AiReviews,
+        LocalVision,
         ListingModerationService,
         ReportModerationService,
         RequestRateGuard,

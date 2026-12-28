@@ -3,6 +3,8 @@ import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { Test } from '@nestjs/testing';
+import { AiReviews } from '../../src/modules/moderation/application/ai-reviews';
+import { LocalVision } from '../../src/modules/moderation/infrastructure/local-vision';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/bootstrap';
 import { loadConfig } from '../../src/config/config';
@@ -129,14 +131,32 @@ test(
     for (const id of [carId, raceId, blockedListingId, partListingId])
       await seedReadyPhoto(source, id);
 
+    let simulateOutage = false;
     const module = await Test.createTestingModule({
       imports: [AppModule.register(config)],
     })
       .overrideProvider(DatabaseConnection)
       .useValue({ source, check: async () => source.query('SELECT 1') })
+      .overrideProvider(LocalVision)
+      .useValue({
+        text: async (input: unknown) => {
+          assert.doesNotMatch(
+            JSON.stringify(input),
+            /sellerId|vin"|exactPoint|storageKey|@example|WBA8/i,
+          );
+          if (simulateOutage) throw new Error('offline');
+          return { flags: ['advance'], truncated: false };
+        },
+        photo: async () => {
+          if (simulateOutage) throw new Error('offline');
+          return 'MISMATCH';
+        },
+      })
       .overrideProvider(ObjectStorage)
       .useValue({
         readUrl: async () => 'https://processed.example.test/image.webp',
+        head: async () => ({ size: 100, etag: 'fixture' }),
+        readBounded: async () => Buffer.alloc(100),
       })
       .overrideGuard(RequestRateGuard)
       .useValue({ canActivate: () => true })
@@ -208,6 +228,113 @@ test(
       };
 
       await t.test(
+        'moderator cannot sell or access the owner workspace for either listing type',
+        async () => {
+          const base = 'me/listings/' + carId;
+          for (const [method, path] of [
+            ['POST', 'listings'],
+            ['POST', 'parts/listings'],
+            ['GET', 'me/listings'],
+            ['GET', base],
+            ['PATCH', base],
+            ['PATCH', 'me/part-listings/' + partListingId],
+            ['GET', base + '/moderation-result'],
+            ['POST', base + '/submit'],
+            ['POST', base + '/archive'],
+            ['POST', base + '/mark-sold'],
+            ['GET', base + '/media'],
+            ['POST', base + '/media/uploads'],
+            ['PUT', base + '/media/order'],
+            ['DELETE', base + '/media/' + fixture.missing],
+          ] as const) {
+            await expectCode(
+              await request(
+                path,
+                tokens.moderator,
+                method,
+                method === 'GET' ? undefined : {},
+                1,
+              ),
+              403,
+              'SELLER_ACCESS_FORBIDDEN',
+            );
+          }
+        },
+      );
+
+      await t.test(
+        'granting moderation suspends seller capabilities and forbids reviewing own offers with an existing token',
+        async () => {
+          const [ownReport] = await source.query<{ id: string }[]>(
+            'SELECT id FROM reports WHERE listing_id=$1',
+            [fixture.listings[0]],
+          );
+          assert.ok(ownReport);
+          await source.query(
+            "INSERT INTO user_roles(user_id,role) VALUES ($1,'MODERATOR')",
+            [fixture.seller],
+          );
+          try {
+            await expectCode(
+              await request('me/listings', tokens.seller),
+              403,
+              'SELLER_ACCESS_FORBIDDEN',
+            );
+            for (const queue of [
+              'moderation/listings?sellerId=' + fixture.seller,
+              'moderation/reports?status=OPEN',
+            ]) {
+              const response = await request(queue, tokens.seller);
+              assert.equal(response.status, 200);
+              assert.deepEqual(
+                ((await response.json()) as { items: unknown[] }).items,
+                [],
+              );
+            }
+            for (const path of [
+              'moderation/listings/' + carId,
+              'moderation/reports/' + ownReport.id,
+            ])
+              await expectCode(
+                await request(path, tokens.seller),
+                403,
+                'MODERATION_OWN_LISTING',
+              );
+            await expectCode(
+              await request(
+                'moderation/listings/' + carId + '/approve',
+                tokens.seller,
+                'POST',
+                {},
+                1,
+              ),
+              403,
+              'MODERATION_OWN_LISTING',
+            );
+            await expectCode(
+              await request(
+                'moderation/reports/' + ownReport.id + '/resolve',
+                tokens.seller,
+                'POST',
+                { outcome: 'DISMISSED', resolution: 'NO_ACTION' },
+              ),
+              403,
+              'MODERATION_OWN_LISTING',
+            );
+          } finally {
+            await source.query(
+              "DELETE FROM user_roles WHERE user_id=$1 AND role='MODERATOR'",
+              [fixture.seller],
+            );
+          }
+          assert.equal(
+            (await request('me/listings', tokens.seller)).status,
+            200,
+          );
+        },
+      );
+
+      await t.test(
         'role matrix and compact Cars + Parts queue are enforced',
         async () => {
           await expectCode(
@@ -237,6 +364,71 @@ test(
             tokens.moderator,
           );
           assert.equal(next.status, 200);
+        },
+      );
+
+      await t.test(
+        'local analysis is advisory, private, retryable and tied to the submitted version',
+        async () => {
+          const worker = app.get(AiReviews);
+          const path = 'moderation/listings/' + carId;
+          const retry = (token: string, version = 1) =>
+            request(path + '/ai-review', token, 'POST', {}, version);
+          const read = async () =>
+            (await (await request(path, tokens.moderator)).json()) as {
+              aiReview: {
+                state: string;
+                result: {
+                  risk: string;
+                  photos: Array<{ verdict: string }>;
+                } | null;
+              };
+              status: string;
+              version: number;
+            };
+          await expectCode(await retry(tokens.seller), 403, 'FORBIDDEN');
+          await expectCode(await retry(tokens.moderator), 503, 'AI_DISABLED');
+          // Enable after bootstrap to exercise deterministic single steps without the timer.
+          config.aiModeration = true;
+          try {
+            await expectCode(
+              await retry(tokens.moderator, 2),
+              409,
+              'MODERATION_VERSION_CONFLICT',
+            );
+            assert.equal((await read()).aiReview.state, 'QUEUED');
+            assert.equal(await worker.processNext(), true);
+            const row = await read();
+            assert.equal(row.aiReview.result?.risk, 'HIGH');
+            assert.equal(row.aiReview.result?.photos[0]?.verdict, 'MISMATCH');
+            assert.equal(row.version, 1);
+            assert.equal(row.status, 'PENDING_MODERATION');
+            assert.equal(
+              (await request('me/listings/' + carId, tokens.seller)).status,
+              200,
+            );
+            assert.doesNotMatch(
+              await (
+                await request('me/listings/' + carId, tokens.seller)
+              ).text(),
+              /aiReview|MISMATCH|advance/,
+            );
+            assert.equal((await retry(tokens.moderator)).status, 202);
+            simulateOutage = true;
+            await worker.processNext();
+            assert.equal((await read()).aiReview.state, 'FAILED');
+            await source.query(
+              'UPDATE moderation_ai_reviews SET version=0 WHERE listing_id=$1',
+              [carId],
+            );
+            assert.equal((await read()).aiReview.state, 'QUEUED');
+            simulateOutage = false;
+            await worker.processNext();
+            assert.equal((await read()).aiReview.state, 'READY');
+          } finally {
+            config.aiModeration = false;
+            simulateOutage = false;
+          }
         },
       );
 

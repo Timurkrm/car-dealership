@@ -1,6 +1,6 @@
-import { EngagementBoundary } from '../../../../features/engagement/engagement-boundary';
+import { AccountShell } from '../../../../features/account/account-shell';
 import { ConversationScreen } from '../../../../features/messaging/conversation-screen';
-export const metadata = { title: 'Диалог — Marketplace' };
+export const metadata = { title: 'Диалог — Automotive Marketplace' };
 export default async function Page({
   params,
 }: {
@@ -8,10 +8,11 @@ export default async function Page({
 }) {
   const { id } = await params;
   return (
-    <main id="main" className="workspace-page">
-      <EngagementBoundary>
-        <ConversationScreen id={id} />
-      </EngagementBoundary>
-    </main>
+    <AccountShell
+      title="Переписка"
+      description="История сообщений по объявлению."
+    >
+      <ConversationScreen key={id} id={id} />
+    </AccountShell>
   );
 }

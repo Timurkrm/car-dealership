@@ -1,5 +1,6 @@
 node_modules/
 .tools/
+/AGENTS.md
 .env
 .env.*
 !.env.example
@@ -26,3 +27,12 @@ apps/web/public/maplibre/
 backups/
 *.dump
 *.backup
+# Publish the final report and talk. Keep review forms and archives local.
+coursework/*.docx
+coursework/*.pptx
+coursework/*.zip
+coursework/*.pdf
+!coursework/Пояснительная записка.docx
+!coursework/Пояснительная записка.pdf
+!coursework/Защита-2026.pptx
+~$*

@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react';
 import { useAuth } from '../auth/auth-provider';
 import { useUnreadCounts } from '../engagement/use-unread-counts';
 import { AccountLogout } from '../account/account-logout';
+import { isModerator } from '../administration/workspace-types';
 import { WorkspaceNavigation } from '../administration/workspace-navigation';
 import { Button, ButtonLink, IconButton } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icon';
@@ -92,6 +93,19 @@ export function GlobalHeader() {
       </Link>
     </>
   );
+  const moderator = isModerator(user?.roles ?? []);
+  const primaryAction = (className?: string) =>
+    moderator ? (
+      <ButtonLink href="/moderation" className={className}>
+        <Icon name="check" />
+        Модерация
+      </ButtonLink>
+    ) : (
+      <ButtonLink href="/sell" className={className}>
+        <Icon name="plus" />
+        Продать
+      </ButtonLink>
+    );
   const personal = (expanded: boolean) => (
     <>
       <PersonalLink
@@ -140,14 +154,7 @@ export function GlobalHeader() {
               >
                 {primary}
               </nav>
-              <ButtonLink
-                href="/sell"
-                size="md"
-                className="shell-desktop shell-sell"
-              >
-                <Icon name="plus" />
-                Продать
-              </ButtonLink>
+              {primaryAction('shell-desktop shell-sell')}
               <nav
                 aria-label="Личный раздел"
                 className="shell-desktop shell-account"
@@ -239,10 +246,7 @@ export function GlobalHeader() {
           >
             <div className="shell-drawer-group shell-primary">
               {primary}
-              <ButtonLink href="/sell">
-                <Icon name="plus" />
-                Продать
-              </ButtonLink>
+              {primaryAction()}
             </div>
             {status === 'loading' ? (
               <div role="group" aria-label="Проверяем вход" aria-busy="true">
@@ -252,9 +256,11 @@ export function GlobalHeader() {
               <>
                 <div className="shell-drawer-group">
                   {personal(true)}
-                  <Link prefetch={false} href="/account/listings">
-                    Мои объявления
-                  </Link>
+                  {!moderator && (
+                    <Link prefetch={false} href="/account/listings">
+                      Мои объявления
+                    </Link>
+                  )}
                   <Link
                     prefetch={false}
                     href="/account"
@@ -272,7 +278,7 @@ export function GlobalHeader() {
                   </Link>
                 </div>
                 <div className="shell-drawer-group">
-                  <WorkspaceNavigation />
+                  <WorkspaceNavigation hideModeration={moderator} />
                   <AccountLogout />
                 </div>
               </>

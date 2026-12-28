@@ -34,9 +34,11 @@ import {
   CurrentPrincipal,
   RequireRoles,
   RolesGuard,
+  SellerGuard,
   type AuthenticatedPrincipal,
 } from '../../auth';
 import { expectedListingVersion } from '../../listings';
+import { AiReviews } from '../application/ai-reviews';
 import { ListingModerationService } from '../application/listing-moderation.service';
 import { ReportModerationService } from '../application/report-moderation.service';
 import {
@@ -94,9 +96,15 @@ export class ReportsController {
 @RequireRoles('MODERATOR', 'ADMIN')
 @UseGuards(AuthenticationGuard, RolesGuard, RequestRateGuard)
 @ApiResponse({ status: 401, type: ApiErrorResponse })
-@ApiResponse({ status: 403, type: ApiErrorResponse })
+@ApiResponse({
+  status: 403,
+  type: ApiErrorResponse,
+  description:
+    'FORBIDDEN for insufficient permissions or MODERATION_OWN_LISTING for reviewing a listing owned by the caller.',
+})
 export class ModerationListingsController {
   constructor(
+    @Inject(AiReviews) private readonly reviews: AiReviews,
     @Inject(ListingModerationService)
     private readonly listings: ListingModerationService,
   ) {}
@@ -104,11 +112,12 @@ export class ModerationListingsController {
   @Get()
   @RequestRate('moderationRead')
   @ApiOperation({
-    summary: 'Oldest-first PENDING_MODERATION queue for Cars and Parts',
+    summary:
+      'Oldest-first PENDING_MODERATION queue for Cars and Parts excluding listings owned by the reviewer',
   })
   @ApiOkResponse({
     description:
-      'Compact queue with signed cursor pagination; no VIN or exact point.',
+      'Compact queue with signed pagination. aiReview contains advisory state and risk only. No VIN or exact point.',
   })
   queue(
     @CurrentPrincipal() principal: AuthenticatedPrincipal,
@@ -121,7 +130,7 @@ export class ModerationListingsController {
   @RequestRate('moderationRead')
   @ApiOkResponse({
     description:
-      'Privileged detail. VIN and exactPoint may be present and are internal/private.',
+      'Privileged detail. VIN and exactPoint are private. Pending aiReview has state QUEUED/RUNNING/READY/FAILED or null when disabled. Result includes flags, processed photo verdicts and LOW/MEDIUM/HIGH/UNKNOWN risk.',
   })
   async detail(
     @CurrentPrincipal() principal: AuthenticatedPrincipal,
@@ -134,6 +143,37 @@ export class ModerationListingsController {
     return result;
   }
 
+  @Post(':id/ai-review')
+  @HttpCode(202)
+  @RequestRate('moderationWrite')
+  @ApiHeader({
+    name: 'If-Match',
+    required: true,
+    description: 'Quoted pending listing version.',
+  })
+  @ApiOperation({
+    summary:
+      'Request another local advisory review. Publication always requires a separate human decision.',
+  })
+  @ApiResponse({
+    status: 202,
+    description:
+      'Queued or already running. Read aiReview on the privileged listing detail.',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Stale version or no longer pending.',
+  })
+  @ApiResponse({ status: 503, description: 'Local review disabled.' })
+  retryReview(
+    @CurrentPrincipal() principal: AuthenticatedPrincipal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('if-match') version: string | undefined,
+    @Body(EmptyBodyPipe) _body: undefined,
+  ) {
+    void _body;
+    return this.reviews.retry(principal, id, expectedListingVersion(version));
+  }
   @Post(':id/approve')
   @HttpCode(200)
   @RequestRate('moderationWrite')
@@ -222,6 +262,13 @@ export class ModerationListingsController {
 @ApiExtraModels(...moderationModels)
 @RequireRoles('MODERATOR', 'ADMIN')
 @UseGuards(AuthenticationGuard, RolesGuard, RequestRateGuard)
+@ApiResponse({ status: 401, type: ApiErrorResponse })
+@ApiResponse({
+  status: 403,
+  type: ApiErrorResponse,
+  description:
+    'FORBIDDEN for insufficient permissions or MODERATION_OWN_LISTING for reviewing a listing owned by the caller.',
+})
 export class ModerationReportsController {
   constructor(
     @Inject(ReportModerationService)
@@ -231,7 +278,8 @@ export class ModerationReportsController {
   @Get()
   @RequestRate('moderationRead')
   @ApiOkResponse({
-    description: 'Oldest-first report queue with signed cursor pagination.',
+    description:
+      'Oldest-first report queue excluding reports on listings owned by the reviewer. Signed cursors are bound to the reviewer and filters.',
   })
   queue(
     @CurrentPrincipal() principal: AuthenticatedPrincipal,
@@ -273,7 +321,12 @@ export class ModerationReportsController {
 @ApiTags('Seller Listings')
 @ApiBearerAuth()
 @ApiExtraModels(...moderationModels)
-@UseGuards(AuthenticationGuard, RequestRateGuard)
+@UseGuards(AuthenticationGuard, SellerGuard, RequestRateGuard)
+@ApiResponse({
+  status: 403,
+  type: ApiErrorResponse,
+  description: 'SELLER_ACCESS_FORBIDDEN for moderator accounts.',
+})
 export class SellerModerationResultController {
   constructor(
     @Inject(ListingModerationService)

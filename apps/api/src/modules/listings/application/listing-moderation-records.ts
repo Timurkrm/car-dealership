@@ -12,6 +12,7 @@ import { ListingQueries, listingNotFound } from './listing-queries';
 export interface ModerationQueueFilters {
   type?: 'VEHICLE' | 'PART';
   sellerId?: string;
+  excludeSellerId?: string;
   listingId?: string;
   submittedFrom?: Date;
   submittedTo?: Date;
@@ -91,6 +92,54 @@ export class ListingModerationRecords {
     return row;
   }
 
+  // Embed in the report query so exclusions apply before the page limit.
+  ownedListingIds(sellerId: string) {
+    const query = this.database.source
+      .getRepository(Listing)
+      .createQueryBuilder('owned')
+      .select('owned.id')
+      .where('owned.sellerId = :excludedSellerId', {
+        excludedSellerId: sellerId,
+      });
+    return { sql: query.getQuery(), parameters: query.getParameters() };
+  }
+
+  pendingReviewCandidates(manager: EntityManager) {
+    return manager
+      .getRepository(Listing)
+      .createQueryBuilder('listing')
+      .select(['listing.id', 'listing.version'])
+      .where("listing.status = 'PENDING_MODERATION'")
+      .orderBy('listing.submittedAt', 'ASC')
+      .addOrderBy('listing.id', 'ASC');
+  }
+
+  async reviewInput(id: string, version: number) {
+    const manager = this.database.source.manager;
+    const listing = await manager.findOne(Listing, {
+      where: { id, version, status: 'PENDING_MODERATION' },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        type: true,
+        priceMinor: true,
+        currency: true,
+      },
+    });
+    if (!listing) return null;
+    const facts = (
+      await this.queries.moderationSummaries([listing], manager)
+    ).get(id);
+    if (!facts) throw new Error('Review data unavailable');
+    return {
+      title: listing.title,
+      description: listing.description ?? '',
+      amountMinor: listing.priceMinor,
+      currency: listing.currency,
+      facts,
+    };
+  }
   async list(
     filters: ModerationQueueFilters,
     position: ModerationQueuePosition | null,
@@ -114,6 +163,10 @@ export class ListingModerationRecords {
       .andWhere('listing.submittedAt IS NOT NULL');
     if (filters.type)
       query.andWhere('listing.type = :type', { type: filters.type });
+    if (filters.excludeSellerId)
+      query.andWhere('listing.sellerId <> :excludedSeller', {
+        excludedSeller: filters.excludeSellerId,
+      });
     if (filters.sellerId)
       query.andWhere('listing.sellerId = :sellerId', {
         sellerId: filters.sellerId,

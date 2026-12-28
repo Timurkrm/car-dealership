@@ -1,56 +1,130 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button, ButtonLink } from '../../components/ui/button';
+import { Badge } from '../../components/ui/badge';
+import { EmptyState, ErrorState } from '../../components/ui/feedback';
+import { Switch } from '../../components/ui/field';
+import { LoadingState } from '../../components/ui/loading';
+import { isModerator } from '../administration/workspace-types';
 import { useAuth } from '../auth/auth-provider';
-import { EngagementClient } from './engagement-client';
-import type { NotificationItem } from './engagement-client';
 import { useRealtime } from '../realtime/realtime-provider';
+import { EngagementClient } from './engagement-client';
+import { useUnreadCounts } from './use-unread-counts';
+import type { NotificationItem } from './engagement-client';
+import { notificationPresentation } from './notification-presentation';
 
-const labels: Record<string, string> = {
-  MODERATION_RESULT: 'Результат модерации',
-  ACCOUNT_STATUS_CHANGED: 'Статус аккаунта изменён',
-  SAVED_SEARCH_MATCH: 'Новое объявление по сохранённому поиску',
-  FAVORITE_LISTING_STATUS_CHANGED: 'Статус избранного объявления изменён',
-  NEW_MESSAGE: 'Новое сообщение',
-  LISTING_STATUS_CHANGED: 'Статус объявления изменён',
-  PRICE_CHANGED: 'Цена изменена',
-};
+function NotificationRow({
+  item,
+  busy,
+  onRead,
+}: {
+  item: NotificationItem;
+  busy: boolean;
+  onRead: (id: string) => void;
+}) {
+  const { user } = useAuth();
+  const view = notificationPresentation(item);
+  return (
+    <li
+      className={
+        item.readAt
+          ? 'account-notification'
+          : 'account-notification account-notification--unread'
+      }
+    >
+      <div className="account-notification-main">
+        <div className="account-notification-heading">
+          <h2>{view.title}</h2>
+          {!item.readAt && <Badge tone="info">Новое</Badge>}
+        </div>
+        <p>{view.description}</p>
+        <time dateTime={item.createdAt}>
+          {new Date(item.createdAt).toLocaleString('ru-RU')}
+        </time>
+      </div>
+      <div className="account-notification-actions">
+        {view.href &&
+          !(
+            item.type === 'MODERATION_RESULT' && isModerator(user?.roles ?? [])
+          ) && (
+            <Link
+              prefetch={false}
+              href={view.href}
+              onClick={() => {
+                if (!item.readAt) onRead(item.id);
+              }}
+            >
+              {view.action}
+            </Link>
+          )}
+        {!item.readAt && (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy}
+            onClick={() => onRead(item.id)}
+          >
+            Отметить прочитанным
+          </Button>
+        )}
+      </div>
+    </li>
+  );
+}
+
 export function NotificationsScreen() {
-  const { client } = useAuth(),
-    api = useMemo(() => new EngagementClient(client), [client]);
+  const { client } = useAuth();
+  const api = useMemo(() => new EngagementClient(client), [client]);
   const realtime = useRealtime();
-  const [items, setItems] = useState<NotificationItem[]>([]),
-    [cursor, setCursor] = useState<string | null>(null),
-    [unreadOnly, setUnreadOnly] = useState(false),
-    [loading, setLoading] = useState(true),
-    [error, setError] = useState(false);
+  const { refresh: refreshUnread } = useUnreadCounts();
+  const [items, setItems] = useState<NotificationItem[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const request = useRef<AbortController | null>(null);
   const load = useCallback(
-    async (next?: string, append = false, signal?: AbortSignal) => {
+    async (next?: string) => {
+      request.current?.abort();
+      const controller = new AbortController();
+      request.current = controller;
       setLoading(true);
-      setError(false);
+      setError('');
       try {
-        const result = await api.notifications(next, unreadOnly, signal);
-        setItems((rows) =>
-          append ? [...rows, ...result.items] : result.items,
+        const page = await api.notifications(
+          next,
+          unreadOnly,
+          controller.signal,
         );
-        setCursor(result.page.nextCursor);
+        if (controller.signal.aborted) return;
+        setItems((current) => {
+          if (!next) return page.items;
+          const existing = new Set(current.map((item) => item.id));
+          return [
+            ...current,
+            ...page.items.filter((item) => !existing.has(item.id)),
+          ];
+        });
+        setCursor(page.page.nextCursor);
       } catch {
-        if (!signal?.aborted) setError(true);
+        if (!controller.signal.aborted)
+          setError('Не удалось загрузить уведомления.');
       } finally {
-        if (!signal?.aborted) setLoading(false);
+        if (request.current === controller) {
+          request.current = null;
+          setLoading(false);
+        }
       }
     },
     [api, unreadOnly],
   );
   useEffect(() => {
-    const controller = new AbortController();
-    const timer = window.setTimeout(
-      () => void load(undefined, false, controller.signal),
-      0,
-    );
+    const timer = window.setTimeout(() => void load(), 0);
     return () => {
       window.clearTimeout(timer);
-      controller.abort();
+      request.current?.abort();
     };
   }, [load]);
   useEffect(() => {
@@ -67,123 +141,95 @@ export function NotificationsScreen() {
       window.removeEventListener('focus', refresh);
     };
   }, [load, realtime]);
+  async function markRead(id: string) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await api.markRead(id);
+      refreshUnread();
+      await load();
+    } catch {
+      setError('Не удалось отметить уведомление прочитанным.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function markAllRead() {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await api.markAllRead();
+      refreshUnread();
+      // The server cutoff is authoritative; never mark a newer row locally.
+      await load();
+    } catch {
+      setError('Не удалось отметить уведомления прочитанными.');
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <>
-      <div className="workspace-filters">
-        <label>
-          <input
-            type="checkbox"
-            checked={unreadOnly}
-            onChange={(event) => setUnreadOnly(event.target.checked)}
-          />{' '}
-          Только непрочитанные
-        </label>
-        <button
-          onClick={() =>
-            void api.markAllRead().then(() =>
-              setItems((rows) =>
-                rows.map((row) => ({
-                  ...row,
-                  readAt: row.readAt ?? new Date().toISOString(),
-                })),
-              ),
-            )
-          }
+    <section aria-label="Список уведомлений">
+      <div className="account-notification-toolbar">
+        <Switch
+          label="Только непрочитанные"
+          checked={unreadOnly}
+          onChange={(event) => {
+            setItems([]);
+            setCursor(null);
+            setUnreadOnly(event.target.checked);
+          }}
+        />
+        <Button
+          variant="outline"
+          disabled={busy || loading}
+          onClick={() => void markAllRead()}
         >
           Отметить все прочитанными
-        </button>
+        </Button>
+        <ButtonLink variant="ghost" href="/account/notifications/settings">
+          Настройки писем
+        </ButtonLink>
       </div>
-      {loading && !items.length ? (
-        <p role="status">Загружаем уведомления…</p>
-      ) : null}
-      {error ? (
-        <p role="alert">
-          Не удалось загрузить уведомления.{' '}
-          <button onClick={() => void load()}>Повторить</button>
-        </p>
-      ) : null}
-      {!loading && !error && !items.length ? <p>Уведомлений нет.</p> : null}
-      <ul className="notification-list">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            className={item.readAt ? '' : 'notification-unread'}
+      {loading && !items.length && (
+        <LoadingState label="Загружаем уведомления…" />
+      )}
+      {error && <ErrorState description={error} onRetry={() => void load()} />}
+      {!loading && !error && items.length === 0 && (
+        <EmptyState
+          title={
+            unreadOnly
+              ? 'Нет непрочитанных уведомлений'
+              : 'Уведомлений пока нет'
+          }
+          description="Здесь появятся события по вашим объявлениям, сообщениям и аккаунту."
+        />
+      )}
+      {items.length > 0 && (
+        <ul className="account-notification-list">
+          {items.map((item) => (
+            <NotificationRow
+              key={item.id}
+              item={item}
+              busy={busy}
+              onRead={(id) => void markRead(id)}
+            />
+          ))}
+        </ul>
+      )}
+      {cursor && (
+        <div className="account-list-controls">
+          <Button
+            variant="outline"
+            loading={loading}
+            onClick={() => void load(cursor)}
           >
-            <h2>{labels[item.type] ?? 'Уведомление'}</h2>
-            <p>{notificationText(item)}</p>
-            <p>
-              <time dateTime={item.createdAt}>
-                {new Date(item.createdAt).toLocaleString('ru-RU')}
-              </time>
-            </p>
-            {item.target ? (
-              <Link
-                prefetch={false}
-                href={
-                  item.target.kind === 'CONVERSATION'
-                    ? `/account/messages/${item.target.id}`
-                    : `${item.content.listingType === 'PART' ? '/parts' : '/listings'}/${item.target.id}`
-                }
-                onClick={() => {
-                  if (!item.readAt) {
-                    setItems((rows) =>
-                      rows.map((row) =>
-                        row.id === item.id
-                          ? { ...row, readAt: new Date().toISOString() }
-                          : row,
-                      ),
-                    );
-                    void api.markRead(item.id).catch(() => void load());
-                  }
-                }}
-              >
-                {item.target.kind === 'CONVERSATION'
-                  ? 'Открыть диалог'
-                  : 'Открыть объявление'}
-              </Link>
-            ) : null}
-            {!item.readAt ? (
-              <button
-                onClick={() =>
-                  void api
-                    .markRead(item.id)
-                    .then(() =>
-                      setItems((rows) =>
-                        rows.map((row) =>
-                          row.id === item.id
-                            ? { ...row, readAt: new Date().toISOString() }
-                            : row,
-                        ),
-                      ),
-                    )
-                }
-              >
-                Отметить прочитанным
-              </button>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      {cursor ? (
-        <button disabled={loading} onClick={() => void load(cursor, true)}>
-          Показать ещё
-        </button>
-      ) : null}
-    </>
+            Показать ещё
+          </Button>
+        </div>
+      )}
+    </section>
   );
-}
-function notificationText(item: NotificationItem): string {
-  if (item.type === 'FAVORITE_LISTING_STATUS_CHANGED')
-    return item.content.status === 'SOLD'
-      ? 'Избранное объявление продано.'
-      : 'Избранное объявление больше недоступно.';
-  if (item.type === 'SAVED_SEARCH_MATCH')
-    return 'Появилось новое подходящее объявление.';
-  if (item.type === 'MODERATION_RESULT')
-    return typeof item.content.message === 'string'
-      ? item.content.message
-      : `Новый статус: ${String(item.content.status ?? '')}`;
-  if (item.type === 'ACCOUNT_STATUS_CHANGED')
-    return `Новый статус аккаунта: ${String(item.content.accountStatus ?? '')}`;
-  return 'Откройте связанный раздел, чтобы узнать подробности.';
 }

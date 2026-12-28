@@ -1,4 +1,4 @@
-# Automotive Marketplace design system — UI-1 / UI-2 / UI-3 / UI-4
+# Automotive Marketplace design system — UI-1 / UI-2 / UI-3 / UI-4 / UI-5
 
 ## Principles
 
@@ -30,6 +30,7 @@ Load order in `apps/web/src/app/layout.tsx`:
 6. `styles/shell.css` and `styles/home.css`: UI-2 header/navigation and homepage.
 7. `styles/results.css`: UI-3 result cards and grid/list layout.
 8. `styles/search.css`: UI-4 workspace, filter drawer and map presentation.
+9. `styles/detail.css`: UI-5 detail composition and gallery.
 
 Primitives live in `apps/web/src/components/ui/`. Import the specific file; there
 is no application-wide client barrel. `Dialog` is the only explicitly client
@@ -776,4 +777,301 @@ Evidence is stored locally in ignored `qa-results/ui-4-*.log`,
 `qa-results/ui-4-regression.json` and `qa-results/ui-4-visual/`. Backend Search SQL,
 API contracts and schema were unchanged, so `search:plans` was not rerun for UI-4.
 The E2E project containers, volumes and network were removed and verified absent.
-UI-5 remains a separate stage.
+UI-5 was still a separate stage at completion of UI-4.
+
+## Listing Detail
+
+UI-5 migrates `/listings/[id]` (Vehicle) and `/parts/[id]` (Part). Pages and their
+metadata load the existing public detail endpoint on the server through one
+request-scoped React cache. Fetch uses `no-store` and a 10-second deadline; signed
+media and publication state are not retained in a cross-request cache. Existing
+allowlisted subtype response parsers remain authoritative. Invalid IDs/404 use a
+generic unavailable page; transport and invalid-response failures offer retry.
+The client does not repeat the detail request or fetch separate seller/spec/media
+collections. Explicit refresh uses `router.refresh()` to renew the complete DTO.
+
+`features/detail` owns the shared shell, facts layout, loading/unavailable states
+and public resource adapter. Vehicle/Part section components remain explicit,
+server-rendered compositions. Client islands are gallery navigation, the existing
+Favorite and Contact Seller controls, and refresh. Seller forms, lifecycle,
+Messaging API, Search/Map queries and database schema are unchanged.
+
+## Vehicle Detail Anatomy
+
+Breadcrumb, gallery and title/price/concise facts occupy the first section. Grouped
+specifications follow: general information, engine/transmission, body/color.
+Year is model year; mileage uses the UI-3 formatter. Existing label dictionaries
+localize enums. Missing optional rows and unknown enum values are omitted, not
+invented. Vehicle observation ID, VIN and owner-only metadata are never rendered.
+
+## Part Detail Anatomy
+
+Parts uses the same shell with its own facts: category, optional brand, condition
+badge and factual quantity. Price retains exact minor-unit formatting and explicitly
+means per unit. Technical numbers, compatibility, description and public location
+follow. Parts does not inherit Vehicle facts or a vehicle-only gallery label.
+
+## Media Gallery
+
+Only READY media with variants is displayed. Primary comes first, followed by
+sortOrder/ID; input arrays are not mutated. A native horizontal scroll-snap strip
+supports touch and keyboard arrows/Home/End. Previous/Next and a counter work at
+all widths. Desktop shows at most five thumbnails around the selected group;
+mobile omits the thumbnail grid. Active thumbnails expose `aria-pressed`.
+
+Only the first medium image is eager/high priority; other medium images and
+thumbnails are lazy. Large signed variants open through an explicitly labelled
+new-tab link. No carousel dependency or custom fullscreen viewer is introduced.
+Reserved 4:3 geometry limits layout shifts; Parts uses contain, Vehicles cover.
+Empty media and decode/network failures have controlled placeholders. Refresh
+renews signed URLs; there is no automatic retry loop or permanent browser cache.
+
+## CTA Panel
+
+Price, facts, actions and seller summary share one desktop column. Sticky positioning
+is limited to sufficiently wide/tall viewports. Tablet stacks the gallery and summary.
+There is only one instance of the action group; mobile CSS moves that group to the
+bottom edge instead of duplicating controls or mutations.
+
+Favorite reuses the UI-3 provider, store, accessible names and pending/error behavior.
+Message Seller reuses `MessagingClient.open`: an explicit action creates/reuses the
+listing-scoped conversation. A synchronous pending ref prevents double submission;
+failures leave the detail usable and display safe feedback. Auth bootstrap disables
+the action; anonymous users follow the existing login return path. No detail-specific
+Socket.IO connection, notification generation, seller rating or phone is introduced.
+
+## Specifications
+
+Key facts and full specifications use description lists with wrapped values and
+visible labels. Price uses BigInt/string-based `resultPrice`, including currencies
+with zero decimal exponent. Detail permits line breaks between formatted number
+groups and before the currency, keeping the currency code intact on narrow screens.
+Plain-text description preserves line breaks, wraps
+long words and has bounded reading width. HTML-like seller text is never trusted HTML.
+
+## Compatibility
+
+UNIVERSAL has an explicit statement. VEHICLE_SPECIFIC groups the existing bounded
+scopes by make and model; generation and open/inclusive year bounds remain separate
+rows. Overlapping scopes are not silently merged. Empty legacy specific fitments
+show unavailable information, never an invented universal match. All compatibility
+remains seller-declared. OEM and manufacturer identifiers have separate labels;
+long identifiers wrap without truncation.
+
+## Seller Panel
+
+The visible projection contains only `displayName` and a generic user icon. The
+existing public API includes seller UUID for ownership presentation; UI-5 keeps it
+out of server HTML and client-island props by passing a SHA-256 marker of
+`listingId:userId`. The authenticated browser computes the same marker for its own
+principal. A match shows the existing owner-management link. This is a presentation
+comparison, not an authorization credential, anonymity guarantee or new API policy.
+The backend remains authoritative for self-chat, session state and all ownership.
+
+## Location
+
+Text location remains available independently of map/provider behavior. If the DTO
+contains `publicPoint`, an approximate-location label and link open the existing
+Search Map at that public camera. No new detail WebGL instance is created: the old
+detail page had no map implementation. Missing publicPoint never falls back to
+exactPoint. Detail requests no browser geolocation and computes no distance.
+
+## Mobile Bottom Actions
+
+Below 48rem, Favorite and Message/owner action use a fixed bottom surface with
+safe-area padding. Page bottom spacing reserves room for controls and bounded
+feedback. Gallery, facts, fitments and long text stack without horizontal overflow.
+The header and native dialogs retain their established stacking/focus behavior.
+
+## Unavailable/Sold States
+
+Historical SOLD detail remains public according to the existing API. The status is
+explicit and creation of a new chat is disabled; existing conversations remain in
+Messages under the current backend policy. An owner may still open the existing
+management page. Hidden, archived and missing listings share generic not-found
+wording without moderation information. Route loading reserves gallery, summary
+and section space. Metadata uses public title/description and the canonical subtype
+URL only; unavailable results are noindex.
+
+### UI-5 verification — 2026-10-10
+
+Final commands passed separately: `npm run lint`, `npm run typecheck`, `npm test`
+(73 backend and 119 frontend tests), `npm run build` (API and Next.js), and
+`npm run test:e2e` (104 passed, no retries, approximately 5.1 minutes of browser
+execution). Documentation links are checked with `npm run docs:check`.
+
+The 35 new detail browser cases cover Chromium, Firefox, WebKit, iPhone 14 and
+Pixel 7 emulation. They exercise Vehicle, SOLD, universal/specific Parts, eight
+photos, image failure, missing photos/brand/publicPoint, long titles/numbers/text,
+50 fitment scopes, keyboard/gallery navigation, favorites, existing conversation
+reuse, safe CTA failure, owner actions, filtered-search Back navigation and public
+HTML privacy. Axe found no serious/critical violations in the detail fixtures.
+The responsive matrix covers 320/375/390/768/1024/1280/1440px, horizontal overflow
+and access to final content above the mobile action panel. Screenshots were also
+visually reviewed, including long-price wrapping without splitting the currency.
+
+The test fixture is restricted to `marketplace_e2e_test`, cleans its own listing
+rows, and resets only that database namespace's loopback **IP login** counters
+before its browser group. A single loopback address otherwise aggregates all
+browser projects into one 40-login budget. Identity counters and production rate
+policies are unchanged; rate-limit behavior is not under test in this UI fixture.
+Tests wait for conversation reconciliation before navigating away and use visible
+heading roles because Next.js can retain hidden route content during navigation.
+
+Evidence is stored locally in ignored `qa-results/ui-5-*.log`,
+`qa-results/ui-5-regression.json` and `qa-results/ui-5-visual/`. E2E containers,
+volumes and network were removed and verified absent. No backend HTTP contracts,
+queries or schema changed, so backend integration/query-plan workflows were not
+rerun for this frontend stage.
+
+Device checks are emulation, not physical-device certification. Test media uses
+deterministic fixtures; production signed-URL expiry and provider availability
+still require staging validation. No Lighthouse/LCP/CLS benchmark or real-device
+touch test was performed. Fullscreen gallery and an embedded detail map remain
+optional; large images open separately and location links to the existing Search
+Map.
+
+### UI-6 seller forms — 2026-10-10
+
+`/sell` uses two equal category cards. `/sell/car` and `/sell/part` share the
+`SellerFormShell`, offer description, exact minor-unit price conversion and
+location editor; Vehicle and Part characteristics remain in separate forms.
+The Vehicle form groups catalog, specifications and optional engine/VIN data.
+The Part form groups taxonomy, quantity and identifiers and uses seller-declared
+compatibility with a 50-scope bound. Switching to universal mode or removing
+a fitment scope requires a focused confirmation dialog.
+
+Create saves a draft and navigates to `/account/listings/:id`. Owner editing sends
+the current ETag via `If-Match`. A version conflict preserves the unsaved form,
+blocks further writes and offers an explicit reload confirmation. Save and Submit
+are distinct actions. The readiness checklist reflects known publication rules,
+including READY primary media and no pending uploads; the backend remains
+authoritative and can still reject a submit. REJECTED listings fetch only the
+seller-safe moderation result. PENDING_MODERATION, PUBLISHED, SOLD and ARCHIVED
+do not expose editable forms or media controls.
+
+The location editor never derives a public point from exact coordinates. Exact
+coordinates and VIN appear only in the authenticated owner view. Browser location
+permission is not requested and precise coordinates are not stored locally.
+Public detail and map projections keep using only their established public DTOs.
+The direct-upload and processing pipeline is unchanged; the seller page observes
+media readiness through the existing bounded editor. Mobile forms stack to one
+column, fitment rows wrap and save actions remain reachable above the safe area.
+
+UI-6 browser verification covered draft creation, universal/vehicle-specific
+fitments, deletion confirmation, real Vehicle and Part CAS conflicts, explicit
+reload, location privacy preview, REJECTED seller feedback without internal notes,
+successful Part submission with a READY primary fixture, PENDING read-only
+behavior, responsive overflow and serious/critical axe
+violations. The five browser profiles passed 114/114 E2E cases on the isolated
+test database; the 13 seller-focused cases passed again after the status assertions
+were added. Seller UI cases use a dedicated fixture account so login limits
+remain meaningful for the existing security scenarios. Screenshots are retained
+under ignored `test-results/seller-*/` locally. Physical-device interaction,
+provider-backed media uploads and moderation outcomes still require staging QA.
+
+### UI-7 account, messaging and notifications — 2026-10-10
+
+#### Account Workspace
+
+The existing authenticated routes now share `AccountShell`: `/account`,
+`/account/listings`, `/account/favorites`, `/account/saved-searches`,
+`/account/messages`, `/account/messages/:id`, `/account/notifications`,
+`/account/notifications/settings`, `/account/profile` and `/account/security`.
+The owner listing editor remains its focused seller workflow. The overview
+contains only real route entrypoints, without invented account totals.
+
+#### Account Navigation
+
+The shell provides one page heading, a desktop sidebar and horizontally
+scrollable mobile navigation with route-driven `aria-current`.
+
+#### Inbox
+
+The inbox uses the existing activity-ordered cursor API and public-safe listing
+projection. Its parser accepts the backend's visible card (`type`) and unavailable
+tombstone (`kind`) and strips other card fields.
+
+#### Conversation List
+
+Rows show allowed category, title, participant name, latest preview, activity and
+unread count. Reconciliation preserves the backend's first-page order and loaded
+older pages without making a request per row.
+
+#### Message Timeline
+
+The thread presents incoming and outgoing bubbles with timestamps. Older cursor
+pages preserve scroll position; incoming messages scroll only when the reader is
+near the bottom. Read acknowledgement is sent only when the visible timeline is
+at its newest end. Message bodies render as text with safe line wrapping.
+
+#### Message Composer
+
+Enter sends, Shift+Enter adds a newline and IME composition does not submit.
+The existing 8,000-character backend limit remains the authority.
+
+#### Message States
+
+New messages merge by server ID and stable `clientMessageId`. A failed send
+remains in the timeline with its text and identifier for explicit retry. The UI
+never claims delivery or recipient read state. SOLD and seller-archived threads
+remain governed by backend `canSend`; moderator removal is shown as generic
+read-only status without revealing internal context.
+
+#### Realtime Reconciliation
+
+The thread retains the existing one-socket provider and refetches authoritative
+HTTP state on reconnect/focus. Realtime events never become durable authority.
+See [Messaging and realtime](../messaging-and-realtime.md) for domain rules.
+
+#### Unread Indicators
+
+Header and account navigation consume one bounded unread-count owner, which
+refreshes on relevant realtime events and focus.
+
+#### Notification Center
+
+Notifications use type-specific presenters and trusted internal links; unknown
+types degrade to neutral text with no deep link. Read-all refetches the server
+state because its cutoff must not mark newly arriving rows locally.
+
+#### Notification Preferences
+
+Preferences edit only the four product email options. In-app notifications remain
+independent, and mandatory security email is explanatory text rather than a fake
+toggle. See [Favorites, saved searches and notifications](../favorites-saved-searches-notifications.md).
+
+#### Profile
+
+Profile editing remains display-name-only. The shared auth state refreshes the
+header after a successful save; failed values remain available for retry.
+
+#### Security
+
+Password change requires the current password; secret fields clear after success.
+Access JWT remains in memory and refresh credentials in the existing HttpOnly
+cookie. See [Authentication](../authentication.md).
+
+#### Email Change
+
+Email change stays a separate password-reauthenticated flow; confirmation strips
+its fragment token from the URL immediately and relies on server validation.
+See [Account and email delivery](../account-and-email-delivery.md).
+
+#### Session Management
+
+Security lists bounded logical sessions without IP/device claims, confirms
+revocation and refetches authoritative state. Current-session revocation returns
+to login. No credential is moved into browser storage.
+
+#### Mobile Account UX
+
+Navigation scrolls horizontally instead of narrowing the desktop sidebar. Inbox,
+notification and session cards stack. The mobile message composer stays in
+document flow above the safe area.
+
+#### Accessibility
+
+Account pages reuse shared controls, one heading, labelled forms, loading/empty/
+error feedback and dialog focus management. Backend contracts, schema, workers
+and Socket.IO ownership are unchanged.

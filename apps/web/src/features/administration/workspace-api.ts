@@ -45,6 +45,14 @@ export class WorkspaceApi {
       etag: response.headers.get('etag'),
     };
   }
+  retryReview(id: string, etag: string) {
+    return this.mutate<{ state: 'QUEUED' | 'RUNNING' }>(
+      `moderation/listings/${encodeURIComponent(id)}/ai-review`,
+      'POST',
+      {},
+      { 'if-match': etag },
+    );
+  }
   listingAction(
     id: string,
     action: 'approve' | 'reject' | 'remove',

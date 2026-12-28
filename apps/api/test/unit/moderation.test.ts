@@ -11,7 +11,11 @@ import {
   nextModerationListingStatus,
   reportReasonApplies,
 } from '../../src/modules/moderation/domain/moderation-policy';
-import { assertModerator } from '../../src/modules/moderation/application/moderation-auth';
+import { canSell } from '../../src/modules/auth/domain/auth.types';
+import {
+  assertModerator,
+  assertIndependentReviewer,
+} from '../../src/modules/moderation/application/moderation-auth';
 import {
   CreateReportInput,
   RejectListingInput,
@@ -22,6 +26,19 @@ import {
   nextAccountStatus,
   sameRoles,
 } from '../../src/modules/admin/domain/administration-policy';
+
+test('moderation takes precedence over baseline seller access and reviewers cannot decide on their own listings', () => {
+  assert.equal(canSell(['USER']), true);
+  assert.equal(canSell(['USER', 'MODERATOR']), false);
+  assert.equal(canSell(['USER', 'ADMIN', 'MODERATOR']), false);
+  assert.equal(canSell(['USER', 'ADMIN']), true);
+  assert.equal(canSell([]), false);
+  assert.throws(
+    () => assertIndependentReviewer('seller', 'seller'),
+    ApiException,
+  );
+  assert.doesNotThrow(() => assertIndependentReviewer('reviewer', 'seller'));
+});
 
 test('listing moderation state machine permits only review decisions and explicit published removal', () => {
   assert.equal(

@@ -120,6 +120,28 @@ async function owner(response: Response): Promise<OwnerResult> {
 }
 export class ListingApi {
   constructor(private readonly client: AuthClient) {}
+  async moderationResult(
+    listingId: string,
+    signal?: AbortSignal,
+  ): Promise<{
+    message: string | null;
+    reasonCode: string | null;
+    decidedAt: string | null;
+  }> {
+    const row = object(
+      await (
+        await this.client.apiAuthenticated(
+          `me/listings/${id(listingId)}/moderation-result`,
+          { signal },
+        )
+      ).json(),
+    );
+    return {
+      message: nullableText(row.message),
+      reasonCode: nullableText(row.reasonCode),
+      decidedAt: nullableText(row.decidedAt),
+    };
+  }
   async catalog(
     kind: 'makes' | 'models' | 'generations',
     parent?: string,

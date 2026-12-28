@@ -178,8 +178,24 @@ test('seller, moderation and admin workspaces enforce browser roles @critical', 
 
   await page.context().clearCookies();
   await login(page, users.moderator);
-  await page.goto('/moderation');
   await expect(page.getByRole('heading', { name: 'Модерация' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Объявления на проверку' }),
+  ).toBeVisible();
+  await expect(
+    page.locator('a[href^="/sell"],a[href^="/account/listings"]'),
+  ).toHaveCount(0);
+  for (const path of [
+    '/sell',
+    '/sell/car',
+    '/sell/part',
+    '/account/listings',
+  ]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole('heading', { name: 'Продажа недоступна' }),
+    ).toBeVisible();
+  }
   await page.goto('/moderation/reports');
   await expect(page.getByRole('heading', { name: 'Жалобы' })).toBeVisible();
   await page.goto('/admin');

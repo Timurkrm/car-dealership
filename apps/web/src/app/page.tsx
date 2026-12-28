@@ -12,6 +12,7 @@ import { Card } from '../components/ui/card';
 import { Chip } from '../components/ui/chip';
 import { Icon } from '../components/ui/icon';
 import { ButtonLink } from '../components/ui/button';
+import { SellerOnly } from '../features/listings/seller-only';
 import { HomeSearch } from '../features/home/home-search';
 import {
   LatestListings,
@@ -114,18 +115,20 @@ export default async function HomePage() {
             </div>
           </Section>
         ))}
-        <Section className="home-sell" aria-label="Продажа">
-          <div>
-            <SectionHeader
-              title="Есть что продать?"
-              description="Разместите автомобиль или запчасть и общайтесь с покупателями напрямую."
-            />
-          </div>
-          <ButtonLink href="/sell">
-            <Icon name="plus" />
-            Разместить объявление
-          </ButtonLink>
-        </Section>
+        <SellerOnly>
+          <Section className="home-sell" aria-label="Продажа">
+            <div>
+              <SectionHeader
+                title="Есть что продать?"
+                description="Разместите автомобиль или запчасть и общайтесь с покупателями напрямую."
+              />
+            </div>
+            <ButtonLink href="/sell">
+              <Icon name="plus" />
+              Разместить объявление
+            </ButtonLink>
+          </Section>
+        </SellerOnly>
       </Container>
       <footer className="home-footer">
         <Container width="public">
@@ -137,9 +140,11 @@ export default async function HomePage() {
             <Link prefetch={false} href="/parts">
               Запчасти
             </Link>
-            <Link prefetch={false} href="/sell">
-              Продать
-            </Link>
+            <SellerOnly>
+              <Link prefetch={false} href="/sell">
+                Продать
+              </Link>
+            </SellerOnly>
           </nav>
         </Container>
       </footer>

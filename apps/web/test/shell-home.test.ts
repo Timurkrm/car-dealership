@@ -8,6 +8,7 @@ import {
   unreadLabel,
   boundedUnread,
 } from '../src/features/shell/navigation-model';
+import { AuthProvider } from '../src/features/auth/auth-provider';
 import { PersonalLink } from '../src/features/shell/global-header';
 import { homeSearchTarget } from '../src/features/home/home-search-model';
 import { loadLatestListings } from '../src/features/home/home-listings';
@@ -108,12 +109,14 @@ test('partial API failure leaves the other latest section independently availabl
   assert.deepEqual(cars, { status: 'error' });
   assert.deepEqual(parts, { status: 'ready', items: [] });
   const html = render(
-    h(
-      'div',
-      {},
-      h(LatestContent, { state: cars, type: 'VEHICLE' }),
-      h(LatestContent, { state: parts, type: 'PART' }),
-    ),
+    h(AuthProvider, {
+      children: h(
+        'div',
+        null,
+        h(LatestContent, { state: cars, type: 'VEHICLE' }),
+        h(LatestContent, { state: parts, type: 'PART' }),
+      ),
+    }),
   );
   assert.match(html, /Объявления временно недоступны/);
   assert.match(html, /Новые запчасти появятся здесь/);
@@ -137,9 +140,11 @@ test('malformed and network-failed latest responses become safe section errors',
 
 test('empty sections and loading retain usable semantic content without fake listings', () => {
   const empty = render(
-    h(LatestContent, {
-      state: { status: 'ready', items: [] },
-      type: 'VEHICLE',
+    h(AuthProvider, {
+      children: h(LatestContent, {
+        state: { status: 'ready', items: [] },
+        type: 'VEHICLE',
+      }),
     }),
   );
   assert.match(empty, /href="\/sell"/);
