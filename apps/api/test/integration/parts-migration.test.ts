@@ -152,8 +152,15 @@ test(
       assert.equal((await source.runMigrations()).length, 1);
       assert.deepEqual(await root(), beforeRoot);
       assert.deepEqual(await snapshot(), before);
+      const remaining = migrations
+        .filter((row) => !source.migrations.includes(row))
+        .map((row) => row.name)
+        .sort();
       source.migrations.splice(0, source.migrations.length, ...migrations);
-      assert.equal((await source.runMigrations()).length, 4);
+      assert.deepEqual(
+        (await source.runMigrations()).map((row) => row.name).sort(),
+        remaining,
+      );
       assert.equal(await source.showMigrations(), false);
       const diff = await source.driver.createSchemaBuilder().log();
       assert.equal(

@@ -57,7 +57,7 @@ test(
       swagger: true,
       database: { ...base.database, name: String(source.options.database) },
     };
-    await source.runMigrations();
+    const applied = await source.runMigrations();
     await seedMarketplaceFixture(source);
     await source.transaction(seedPartCatalog);
     await source.query('UPDATE users SET email_verified_at=CURRENT_TIMESTAMP');
@@ -1283,13 +1283,18 @@ test(
           );
           const diff = await source.driver.createSchemaBuilder().log();
           assert.equal(diff.upQueries.length, 0);
-          await source.undoLastMigration();
-          await source.undoLastMigration();
-          await source.undoLastMigration();
-          await source.undoLastMigration();
-          await source.undoLastMigration();
+          const subtypeIndex = applied.findIndex(
+            (row) => row.name === 'MarketplaceListingSubtypes1790000000000',
+          );
+          assert.ok(subtypeIndex >= 0);
+          const subsequent = applied.slice(subtypeIndex + 1);
+          for (let i = 0; i < subsequent.length; i++)
+            await source.undoLastMigration();
           await assert.rejects(source.undoLastMigration(), /Rollback blocked/);
-          assert.equal((await source.runMigrations()).length, 5);
+          assert.deepEqual(
+            (await source.runMigrations()).map((row) => row.name),
+            subsequent.map((row) => row.name),
+          );
         },
       );
     } finally {
