@@ -406,7 +406,9 @@ test(
             const counts: { count: string }[] = await source.query(
               `SELECT count(*) FROM ${table}`,
             );
+            // The fixture seeds listings without running the optional AI worker.
             if (
+              table === 'moderation_ai_reviews' ||
               table === 'notification_preferences' ||
               table === 'notification_deliveries'
             )
